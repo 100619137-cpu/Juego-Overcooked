@@ -1,7 +1,8 @@
 import pyxel
+
 from constantes import (ANCHO_PANTALLA, ALTO_TABLERO, FPS, DURACION_SERVICIO, POS_INICIAL_CHEF_1, POS_INICIAL_CHEF_2,
                         DIB_SUELO, DIB_SARTEN, DIB_BASURA, DIB_PLATOS, DIB_BATIDORA, DIB_TABLA, DIB_ENTREGA, DIB_PASO,
-                        MAPA_COCINA, TAMANO_CASILLA)
+                        MAPA_COCINA, TAMANO_CASILLA,ALTO_COCINA, filas, columnas)
 from entidades import Estacion, Chef
 
 
@@ -88,31 +89,16 @@ class Cocina:
 
         # --- 2. DIBUJO DEL TABLERO (SUELO Y MUEBLES SEGÚN EL MAPA) ---
         # Recorremos cada fila y columna de MAPA_COCINA para dibujar lo que toque en cada casilla
-        for fila in range(len(MAPA_COCINA)):
-            for col in range(len(MAPA_COCINA[fila])):
+        for fila in range(filas):
+            for col in range(columnas):
                 x = col * TAMANO_CASILLA
                 y = ALTO_TABLERO + fila * TAMANO_CASILLA
-                casilla = MAPA_COCINA[fila][col]
+
 
                 # Primero pintamos siempre la baldosa de suelo debajo para que no queden huecos negros
                 pyxel.blt(x, y, 0, DIB_SUELO[0], DIB_SUELO[1], TAMANO_CASILLA, TAMANO_CASILLA)
 
-                # Ahora miramos qué letra hay en MAPA_COCINA y dibujamos el mueble encima del suelo
-                # (Cambia las letras "S", "B", etc. si en tu MAPA_COCINA usaste otras letras)
-                if casilla == "S":
-                    pyxel.blt(x, y, 0, DIB_SARTEN[0], DIB_SARTEN[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-                elif casilla == "B":
-                    pyxel.blt(x, y, 0, DIB_BASURA[0], DIB_BASURA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-                elif casilla == "P":
-                    pyxel.blt(x, y, 0, DIB_PLATOS[0], DIB_PLATOS[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-                elif casilla == "X":
-                    pyxel.blt(x, y, 0, DIB_BATIDORA[0], DIB_BATIDORA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-                elif casilla == "T":
-                    pyxel.blt(x, y, 0, DIB_TABLA[0], DIB_TABLA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-                elif casilla == "E":
-                    pyxel.blt(x, y, 0, DIB_ENTREGA[0], DIB_ENTREGA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-                elif casilla == "M":
-                    pyxel.blt(x, y, 0, DIB_PASO[0], DIB_PASO[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
+
 
         # --- 3. DIBUJO DE LA COMIDA ENCIMA DE LAS MESAS Y DE LOS CHEFS ---
         # Si alguna estación tiene un ingrediente o plato encima, lo dibuja

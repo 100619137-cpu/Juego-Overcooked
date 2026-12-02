@@ -93,5 +93,7 @@ de la Figura 1 y crear todas las casillas con dos bucles sin tener que escribir 
 POS_INICIAL_CHEF_1=(5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 2 * TAMANO_CASILLA)
 POS_INICIAL_CHEF_2 = (5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 6 * TAMANO_CASILLA)
 
+filas =ALTO_COCINA//TAMANO_CASILLA
+columnas= ANCHO_PANTALLA//TAMANO_CASILLA
 #Cada chef empieza en el centro de su zona (columna 5, filas 2 y 6),
 

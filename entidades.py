@@ -1,5 +1,5 @@
 import pyxel
-from constantes import (TAMANO_CASILLA, DIB_INGREDIENTES, DIB_PLATO_VACIO, DIB_PLATOS_TERMINADOS)
+from constantes import (TAMANO_CASILLA, DIB_INGREDIENTES, DIB_PLATO_VACIO, DIB_PLATOS_TERMINADOS, filas, columnas)
 
 class Ingrediente:
     #Representa cada alimento individual
@@ -139,55 +139,48 @@ class Chef:
         return self._acciones
 
     @acciones.setter
-    def acciones(self, nuevoestado):
-        self._acciones = nuevoestado
-
-    @property
-    def objeto_en_mano(self):
-        return self._objeto_en_mano
-
-    @objeto_en_mano.setter
-    def objeto_en_mano(self, nuevo_objeto):
-        # Permite que el chef coja o suelte un ingrediente o un plato
-        self._objeto_en_mano = nuevo_objeto
-
-    def actualizaracciones(self):
-        # Controles para el Chef 1 (WASD para moverse + Q para interactuar)
+    def acciones(self, acciones):
+        return self._acciones
+    def movimiento(self):
+        # Controles para el Chef 1 (WASD para moverse + shift izquierdo para interactuar)
         if self._numerochef == 1:
-            if pyxel.btn(pyxel.KEY_A):
+            if pyxel.btn(pyxel.KEY_A) and self._x >= 0:
                 self._x -= 2
                 self._direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_D):
+            if pyxel.btn(pyxel.KEY_D) and self._x <= 176:
                 self._x += 2
-                self._direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_W):
+
+            if pyxel.btn(pyxel.KEY_W) and self._y >= 48:
                 self._y -= 2
-                self._direccion = "arriba"
-            if pyxel.btn(pyxel.KEY_S):
+
+            if pyxel.btn(pyxel.KEY_S) and self._y <= 80:
                 self._y += 2
-                self._direccion = "abajo"
+
 
 
         # Controles para el Chef 2 (Flechas para moverse + Espacio para interactuar)
         elif self._numerochef == 2:
-            if pyxel.btn(pyxel.KEY_LEFT):
+            if pyxel.btn(pyxel.KEY_LEFT) and self._x >= 0:
                 self._x -= 2
                 self._direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_RIGHT):
+            if pyxel.btn(pyxel.KEY_RIGHT) and self._x <= 176:
                 self._x += 2
-                self._direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_UP):
+
+            if pyxel.btn(pyxel.KEY_UP)  and self._y >= 112:
                 self._y -= 2
-                self._direccion = "arriba"
-            if pyxel.btn(pyxel.KEY_DOWN):
+
+            if pyxel.btn(pyxel.KEY_DOWN) and self._y <= 144:
                 self._y += 2
-                self._direccion = "abajo"
-            if pyxel.btnp(pyxel.KEY_SPACE):
-                self._acciones = not self._acciones
+
+
+
 
     def draw(self):
         # Si mira a la izquierda ponemos ancho negativo (-16) para voltear el dibujo horizontalmente
-        ancho = -TAMANO_CASILLA if self._direccion == "izquierda" else TAMANO_CASILLA
+        if self._direccion == "izquierda":
+            ancho = -TAMANO_CASILLA
+        else:
+            ancho = TAMANO_CASILLA
         # El Chef 1 saca su dibujo de u=0 y el Chef 2 de u=16 en el editor de Pyxel
         u_sprite = 0 if self._numerochef == 1 else 16
         pyxel.blt(self._x, self._y, 0, u_sprite, 0, ancho, TAMANO_CASILLA, 0)

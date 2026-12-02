@@ -21,8 +21,8 @@ class App:
         # 1. Restamos tiempo al reloj de la partida
         self.cocina.tiempo()
         # 2. Leemos las teclas pulsadas para mover al Chef 1 (WASD + Q) y al Chef 2 (Flechas + Espacio)
-        self.cocina.chef1.actualizaracciones()
-        self.cocina.chef2.actualizaracciones()
+        self.cocina.chef1.movimiento()
+        self.cocina.chef2.movimiento()
 
     def draw(self):
         # Esta función se ejecuta justo después de update() para pintar todo en la pantalla
