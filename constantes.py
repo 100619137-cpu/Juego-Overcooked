@@ -74,19 +74,7 @@ RECETAS={
 
 #Orientación de los elementos de la cocina
 
-MAPA_COCINA=[
-    ["C_CEB", "C_HUE", "C_CHO", "E", "TAB", "E", "BAT", "E", "E", "E", "E", "ENT"], # Fila 0 (Encimera Chef 1)
-    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],                   # Fila 1 (Suelo Chef 1)
-    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],                   # Fila 2 (Suelo Chef 1)
-    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],                   # Fila 3 (Suelo Chef 1)
-    ["P", "PAS", "P", "PAS", "P", "BAS", "P", "PAS", "P", "P", "PAS", "P"],         # Fila 4 (Barra central)
-    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],                   # Fila 5 (Suelo Chef 2)
-    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],                   # Fila 6 (Suelo Chef 2)
-    [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."],                   # Fila 7 (Suelo Chef 2)
-    ["C_TOM", "C_PAT", "E", "E", "E", "TAB", "E", "SAR", "E", "PLA", "E", "E"]]     # Fila 8 (Encimera Chef 2)
 
-"""Guardamos el mapa de la cocina en una lista de listas (9 filas x 12 columnas) para representar el plano 
-de la Figura 1 y crear todas las casillas con dos bucles sin tener que escribir cada mueble uno por uno"""
 
 #Posición inicial de los chefs
 

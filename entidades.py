@@ -149,7 +149,7 @@ class Chef:
                 self._direccion = "izquierda"
             if pyxel.btn(pyxel.KEY_D) and self._x <= 176:
                 self._x += 2
-
+                self._direccion = "derecha"
             if pyxel.btn(pyxel.KEY_W) and self._y >= 48:
                 self._y -= 2
 
@@ -165,7 +165,7 @@ class Chef:
                 self._direccion = "izquierda"
             if pyxel.btn(pyxel.KEY_RIGHT) and self._x <= 176:
                 self._x += 2
-
+                self._direccion = "derecha"
             if pyxel.btn(pyxel.KEY_UP)  and self._y >= 112:
                 self._y -= 2
 
@@ -179,7 +179,7 @@ class Chef:
         # Si mira a la izquierda ponemos ancho negativo (-16) para voltear el dibujo horizontalmente
         if self._direccion == "izquierda":
             ancho = -TAMANO_CASILLA
-        else:
+        elif self._direccion == "derecha":
             ancho = TAMANO_CASILLA
         # El Chef 1 saca su dibujo de u=0 y el Chef 2 de u=16 en el editor de Pyxel
         u_sprite = 0 if self._numerochef == 1 else 16
