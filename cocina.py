@@ -16,15 +16,15 @@ class Cocina:
         # Contador de puntos ganados y de platos fallados (si llega a 3 fallos se pierde)
         self.__puntuacion = 0
         self.__fallos = 0
-        # Calculamos cuántos fotogramas dura la partida (ej: 180 segundos * 30 FPS = 5400 frames)
+        # Calculamos cuántos fotogramas dura la partida
         self.__frames_restantes = DURACION_SERVICIO * FPS
         # Creamos a los dos jugadores en sus casillas iniciales, pasándoles (x, y) y su número (1 o 2)
         self.__chef1 = Chef(POS_INICIAL_CHEF_1[0], POS_INICIAL_CHEF_1[1], 1)
         self.__chef2 = Chef(POS_INICIAL_CHEF_2[0], POS_INICIAL_CHEF_2[1], 2)
-        # Leemos el mapa nada más empezar para colocar todos los muebles en su sitio
 
 
-    # --- PROPIEDADES PARA LEER LOS DATOS DE LA COCINA DESDE OTROS ARCHIVOS ---
+
+    # Propertys para leer los datos de la cocina desde otros archivos
     @property
     def estaciones(self):
         return self.__estaciones
