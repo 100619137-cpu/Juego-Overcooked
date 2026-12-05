@@ -1,5 +1,5 @@
 import pyxel
-from constantes import TAMANO_CASILLA, DIB_INGREDIENTES, DIB_CHEF_1, DIB_CHEF_2
+from constantes import TAMANO_CASILLA, DIB_INGREDIENTES, DIB_CHEF_1, DIB_CHEF_2, DIB_PLATO_VACIO, DIB_PLATOS_TERMINADOS
 
 
 class Ingrediente:
@@ -52,6 +52,14 @@ class Plato:
         self._ingredientes = []
         self._receta_terminada = None
 
+    def draw(self, x, y):
+        # Dibuja el plato vacío o con el sprite de la receta terminada
+        if self._receta_terminada in DIB_PLATOS_TERMINADOS:
+            u, v = DIB_PLATOS_TERMINADOS[self._receta_terminada]
+        else:
+            u, v = DIB_PLATO_VACIO
+        pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+
 
 class Estacion:
     # Representa cada mueble o casilla con la que puede interactuar el chef
@@ -95,12 +103,14 @@ class Estacion:
 class Chef:
     # Representa a cada uno de los dos jugadores que se mueven y cocinan
     def __init__(self, x, y, numerochef=1, acciones=False, cocina=None, direccion="derecha"):
+        # Guardamos posicion, numero de jugador (1 o 2), direccion hacia la que mira y lo que lleva en la mano
         self._x = x
         self._y = y
         self._numerochef = numerochef
         self._acciones = acciones
         self._cocina = cocina
         self._direccion = direccion
+        # Guarda el Ingrediente o Plato que lleva cogido el chef (empieza con las manos vacias: None)
         self._objeto_en_mano = None
 
     @property
@@ -124,49 +134,120 @@ class Chef:
         self._acciones = acciones
 
     def movimiento(self):
-        # Controles del Chef 1 (WASD, zona de arriba)
+        # Controles para el Chef 1 (WASD para moverse)
         if self._numerochef == 1:
             if pyxel.btn(pyxel.KEY_A) and self._x >= 0:
-                self._x -= 2
+                self._x -= 3
                 self._direccion = "izquierda"
             if pyxel.btn(pyxel.KEY_D) and self._x <= 176:
-                self._x += 2
+                self._x += 3
                 self._direccion = "derecha"
             if pyxel.btn(pyxel.KEY_W) and self._y >= 48:
-                self._y -= 2
+                self._y -= 3
+                self._direccion= "arriba"
             if pyxel.btn(pyxel.KEY_S) and self._y <= 80:
-                self._y += 2
-
-        # Controles del Chef 2 (Flechas, zona de abajo)
+                self._y += 3
+                self._direccion = "abajo"
+        # Controles para el Chef 2 (Flechas para moverse)
         elif self._numerochef == 2:
             if pyxel.btn(pyxel.KEY_LEFT) and self._x >= 0:
-                self._x -= 2
+                self._x -= 3
                 self._direccion = "izquierda"
             if pyxel.btn(pyxel.KEY_RIGHT) and self._x <= 176:
-                self._x += 2
+                self._x += 3
                 self._direccion = "derecha"
             if pyxel.btn(pyxel.KEY_UP) and self._y >= 112:
-                self._y -= 2
+                self._y -= 3
+                self._direccion = "arriba"
             if pyxel.btn(pyxel.KEY_DOWN) and self._y <= 144:
-                self._y += 2
+                self._y += 3
+                self._direccion = "abajo"
 
     def draw(self):
-        # Si mira a la izquierda usamos ancho negativo (-16) para darle la vuelta al dibujo
-        if self._direccion == "izquierda":
-            ancho = -TAMANO_CASILLA
-        else:
-            ancho = TAMANO_CASILLA
-
-        # AQUÍ ES DONDE SE CARGAN LOS CHEFS DE TU constantes.py:
-        # Chef 1 -> DIB_CHEF_1 = (0, 112) | Chef 2 -> DIB_CHEF_2 = (0, 128)
+        # Elegimos coordenadas segun el chef y hacia donde mira
         if self._numerochef == 1:
-            u, v = DIB_CHEF_1
+            if self._direccion == "izquierda":
+                u, v = (32, 112)
+            elif self._direccion == "derecha":
+                u, v = (48, 112)
+            elif self._direccion == "arriba":
+                u, v = (16, 112)
+            else:
+                u, v = DIB_CHEF_1
         else:
-            u, v = DIB_CHEF_2
+            if self._direccion == "izquierda":
+                u, v = (32, 128)
+            elif self._direccion == "derecha":
+                u, v = (48, 128)
+            elif self._direccion == "arriba":
+                u, v = (16, 128)
+            else:
+                u, v = DIB_CHEF_2
 
-        # Pintamos al chef en su posición actual (el 0 del final quita el fondo negro)
-        pyxel.blt(self._x, self._y, 0, u, v, ancho, TAMANO_CASILLA, 0)
+        pyxel.blt(self._x, self._y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
-        # Si el chef lleva comida o un plato en la mano, se dibuja encima de su cabeza
+# Si el chef lleva un ingrediente o un plato en la mano, lo dibujamos encima
         if self._objeto_en_mano is not None:
             self._objeto_en_mano.draw(self._x, self._y - 10)
+            #El menos 10 es para que no quede justo encima del chef el objeto
+
+    # Devuelvo lo que lleva en la mano el chef (o None si tiene las manos vacias)
+    @property
+    def objeto_en_mano(self):
+        return self._objeto_en_mano
+
+    # Guardo el nuevo objeto en la mano del chef
+    @objeto_en_mano.setter
+    def objeto_en_mano(self, objeto):
+        self._objeto_en_mano = objeto
+
+    # Calculo las coordenadas (x, y) de la casilla que tiene justo delante el chef
+    def casilla_enfrente(self):
+        x_delante = self._x
+        # Empiezo desde la x actual del chef
+        y_delante = self._y
+        # Empiezo desde la y actual del chef
+
+        if self._direccion == "izquierda":
+            x_delante -= 16
+            # Miro una casilla a la izquierda
+        elif self._direccion == "derecha":
+            x_delante += 16
+            # Miro una casilla a la derecha
+        elif self._direccion == "arriba":
+            y_delante -= 16
+            # Miro una casilla hacia arriba
+        elif self._direccion == "abajo":
+            y_delante += 16
+            # Miro una casilla hacia abajo
+
+        return x_delante, y_delante
+        # Devuelvo la casilla frontal
+class Pedido:
+    # Representa una comanda de un cliente con su receta, puntos, penalización y tiempo restante
+    def __init__(self, receta, puntos, tiempo_limite, penalizacion):
+        self._receta = receta
+        self._puntos = puntos
+        self._tiempo_restante = tiempo_limite
+        self._penalizacion = penalizacion
+
+    @property
+    def receta(self):
+        return self._receta
+
+    @property
+    def puntos(self):
+        return self._puntos
+
+    @property
+    def tiempo_restante(self):
+        return self._tiempo_restante
+
+    @property
+    def penalizacion(self):
+        return self._penalizacion
+
+    def descontar_tiempo(self):
+        # Resta un fotograma al tiempo del pedido si aún queda tiempo
+        if self._tiempo_restante > 0:
+            self._tiempo_restante -= 1
