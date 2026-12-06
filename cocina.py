@@ -87,7 +87,7 @@ class Cocina:
         # Compruebo si pulsa la E el chef 1 o ENTER el chef 2
         if pyxel.btnp(pyxel.KEY_E):
             self.accion_chef(self.__chef1)
-        if pyxel.btnp(pyxel.KEY_RETURN):
+        if pyxel.btnp(pyxel.KEY_SHIFT):
             self.accion_chef(self.__chef2)
 
     def accion_chef(self, chef):
@@ -113,12 +113,15 @@ class Cocina:
                     if chef.objeto_en_mano is not None and estacion.objeto_encima is None:
                         estacion.objeto_encima = chef.objeto_en_mano
                         chef.objeto_en_mano = None
+                        if estacion.tipo == "tabla":
+                            estacion.objeto_encima.estado =="cortado"
+
                     elif chef.objeto_en_mano is None and estacion.objeto_encima is not None:
                         chef.objeto_en_mano = estacion.objeto_encima
                         estacion.objeto_encima = None
 
                 # Salgo del bucle porque ya encontre el mueble de enfrente
-                break
+
 
     def dibujar(self):
         # Borramos toda la pantalla pintándola de negro antes de dibujar el nuevo fotograma

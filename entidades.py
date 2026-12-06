@@ -95,9 +95,9 @@ class Estacion:
         self._objeto_encima = nuevo_objeto
 
     def draw(self):
-        # Si el mueble tiene un plato o ingrediente encima, lo dibuja en su posición
-        if self._objeto_encima is not None:
-            self._objeto_encima.draw(self._x, self._y)
+         # Si el mueble tiene un plato o ingrediente encima, lo dibuja en su posición
+            if self._objeto_encima is not None:
+                self._objeto_encima.draw(self._x, self._y)
 
 
 class Chef:
