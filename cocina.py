@@ -33,7 +33,27 @@ class Cocina:
             # Tabla de cortar de abajo
             Estacion("sarten", 112, 160),
             # Sarten en la zona de abajo
-            Estacion("platos", 144, 160),)
+            Estacion("platos", 144, 160),
+            #estaciones de paso
+            Estacion("paso", 16, 96),
+            Estacion("paso", 48, 96),
+            Estacion("paso", 112, 96),
+            Estacion("paso", 160, 96),
+            Estacion("mesa", 48, 32),
+            Estacion("mesa", 80, 32),
+            Estacion("mesa", 112, 32),
+            Estacion("mesa", 128, 32),
+            Estacion("mesa", 144, 32),
+            Estacion("mesa", 160, 32),
+
+            # Mesas de abajo (fila 8, y = 160), las casillas que no tienen otro mueble
+            Estacion("mesa", 32, 160),
+            Estacion("mesa", 48, 160),
+            Estacion("mesa", 80, 160),
+            Estacion("mesa", 96, 160),
+            Estacion("mesa", 128, 160),
+            Estacion("mesa", 160, 160),
+            Estacion("mesa", 176, 160),)
             # Pila de platos abajo
         # Lista donde iremos metiendo las comandas que pidan los clientes
         self.__pedidos = []
@@ -112,16 +132,24 @@ class Cocina:
                     chef.objeto_en_mano = Plato()
                     #Le doy un plato vacio para que lo lleve
                 # Si es otro mueble (tabla, batidora, sarten...), dejo o cojo lo de encima
+
                 elif estacion.tipo not in ("cajon", "basura", "entrega"):
                     if chef.objeto_en_mano is not None and estacion.objeto_encima is None:
                         estacion.objeto_encima = chef.objeto_en_mano
                         chef.objeto_en_mano = None
-                        if estacion.tipo == "tabla":
-                            estacion.objeto_encima.estado =="cortado"
+                        #si se mete dentro de la tabla de cortar, te lo devuelve automaticamente cortado el objeto que le hayas dado
+                        if estacion.tipo == "tabla" and isinstance(estacion.objeto_encima,Ingrediente):
+                            if "cortado" in DIB_INGREDIENTES[estacion.objeto_encima.nombre]:
+                                estacion.objeto_encima.estado = "cortado"
+
+
 
                     elif chef.objeto_en_mano is None and estacion.objeto_encima is not None:
                         chef.objeto_en_mano = estacion.objeto_encima
                         estacion.objeto_encima = None
+
+
+
 
 
                 # Salgo del bucle porque ya encontre el mueble de enfrente
