@@ -16,6 +16,8 @@ class App:
         self.cocina.tiempo()
         self.cocina.mover_chefs()
         self.cocina.interactuar()
+        self.cocina.actualizar_pedidos()
+
     def draw(self):
         # Borra la pantalla y dibuja la cocina
         pyxel.cls(0)

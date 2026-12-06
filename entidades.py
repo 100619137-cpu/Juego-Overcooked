@@ -52,6 +52,27 @@ class Plato:
         self._ingredientes = []
         self._receta_terminada = None
 
+    def anadir_ingrediente(self, ingrediente, recetas):
+        # Si está cortado, uso "nombre_cortado"; si no, solo su nombre
+        if ingrediente.estado == "cortado":
+            clave = f"{ingrediente.nombre}_cortado"
+        else:
+            clave = ingrediente.nombre
+
+        # Meto el ingrediente dentro del plato
+        self._ingredientes.append(clave)
+
+        # Compruebo si los ingredientes del plato coinciden con alguna receta
+        if "tomate_cortado" in self._ingredientes and "cebolla_cortada" in self._ingredientes and len(
+                self._ingredientes) == 2:
+            self._receta_terminada = "gazpacho"
+        elif "patata_cortada" in self._ingredientes and "cebolla_cortada" in self._ingredientes and "huevo" in self._ingredientes and len(
+                self._ingredientes) == 3:
+            self._receta_terminada = "tortilla"
+        elif "patata_cortada" in self._ingredientes and "huevo" in self._ingredientes and "chorizo_cortado" in self._ingredientes and len(
+                self._ingredientes) == 3:
+            self._receta_terminada = "huevos_rotos"
+
     def draw(self, x, y):
         # Dibuja el plato vacío o con el sprite de la receta terminada
         if self._receta_terminada in DIB_PLATOS_TERMINADOS:
@@ -59,6 +80,7 @@ class Plato:
         else:
             u, v = DIB_PLATO_VACIO
         pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+
 
 
 class Estacion:

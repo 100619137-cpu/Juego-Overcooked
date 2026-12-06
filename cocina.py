@@ -1,10 +1,13 @@
 import pyxel
+import random
 
 from constantes import (ANCHO_PANTALLA, ALTO_TABLERO, FPS, DURACION_SERVICIO, POS_INICIAL_CHEF_1, POS_INICIAL_CHEF_2,
                         DIB_SUELO, DIB_SARTEN, DIB_BASURA, DIB_PLATOS, DIB_BATIDORA, DIB_TABLA, DIB_ENTREGA, DIB_PASO,
-                        TAMANO_CASILLA, ALTO_COCINA, filas, columnas, DIB_INGREDIENTES, DIB_ENCIMERA, DIB_PARED, DIB_CAJONES)
+                        TAMANO_CASILLA, ALTO_COCINA, filas, columnas, DIB_INGREDIENTES, DIB_ENCIMERA, DIB_PARED,
+                        DIB_CAJONES,
+                        RECETAS, MAX_PEDIDOS_MISMOTIEMPO, PEDIDOS_NIVEL_INICIAL)
 
-from entidades import Chef, Estacion, Ingrediente, Plato
+from entidades import Chef, Estacion, Ingrediente, Plato, Pedido
 
 class Cocina:
     # Esta clase controla toda la partida: el tablero, el reloj, los puntos, los fallos y a los dos cocineros
@@ -60,6 +63,10 @@ class Cocina:
         # Contador de puntos ganados y de platos fallados (si llega a 3 fallos se pierde)
         self.__puntuacion = 0
         self.__fallos = 0
+        # Contador de fotogramas para saber cuándo toca sacar pedidos y el nivel en el que estamos y los pedidos
+        self.__contador_pedidos = 0
+        self.__nivel = 1
+        self.__pedidos_creados = 0
         # Calculamos cuántos fotogramas dura la partida
         self.__frames_restantes = DURACION_SERVICIO * FPS
         # Creamos a los dos jugadores en sus casillas iniciales, pasándoles (x, y) y su número (1 o 2)
@@ -133,27 +140,81 @@ class Cocina:
                     #Le doy un plato vacio para que lo lleve
                 # Si es otro mueble (tabla, batidora, sarten...), dejo o cojo lo de encima
 
+                elif estacion.tipo == "entrega" and isinstance(chef.objeto_en_mano, Plato):
+                    plato = chef.objeto_en_mano
+                    entregado_ok = False
+
+                    for pedido in self.__pedidos:
+                        if not entregado_ok and plato.receta_terminada is not None and pedido.receta == plato.receta_terminada:
+                            self.__puntuacion += pedido.puntos
+                            self.__pedidos.remove(pedido)
+                            entregado_ok = True
+
+                    if not entregado_ok:
+                        self.__fallos += 1
+
+                    chef.objeto_en_mano = None
+                    accion_realizada = True
                 elif estacion.tipo not in ("cajon", "basura", "entrega"):
-                    if chef.objeto_en_mano is not None and estacion.objeto_encima is None:
+                    # Si llevo un plato y encima hay un ingrediente, lo meto en el plato
+                    if isinstance(chef.objeto_en_mano, Plato) and isinstance(estacion.objeto_encima, Ingrediente):
+                        chef.objeto_en_mano.anadir_ingrediente(estacion.objeto_encima, RECETAS)
+                        estacion.objeto_encima = None
+
+                    elif chef.objeto_en_mano is not None and estacion.objeto_encima is None:
                         estacion.objeto_encima = chef.objeto_en_mano
                         chef.objeto_en_mano = None
-                        #si se mete dentro de la tabla de cortar, te lo devuelve automaticamente cortado el objeto que le hayas dado
-                        if estacion.tipo == "tabla" and isinstance(estacion.objeto_encima,Ingrediente):
+                        # si se mete dentro de la tabla de cortar, te lo devuelve automaticamente cortado el objeto que le hayas dado
+                        if estacion.tipo == "tabla" and isinstance(estacion.objeto_encima, Ingrediente):
                             if "cortado" in DIB_INGREDIENTES[estacion.objeto_encima.nombre]:
                                 estacion.objeto_encima.estado = "cortado"
-
-
 
                     elif chef.objeto_en_mano is None and estacion.objeto_encima is not None:
                         chef.objeto_en_mano = estacion.objeto_encima
                         estacion.objeto_encima = None
 
+            # Actualiza el contador y crea pedidos cuando toca
 
+    def actualizar_pedidos(self):
+        # Sumamos 1 fotograma cada vez que se ejecuta este metodo
+        self.__contador_pedidos += 1
 
+        # Total de pedidos del nivel y cada cuántos fotogramas toca repartirlos
+        total_pedidos = PEDIDOS_NIVEL_INICIAL + (self.__nivel - 1)
+        intervalo = (DURACION_SERVICIO * FPS) // total_pedidos
 
+        # Comprobamos si toca sacar el primero o uno de los siguientes
+        toca_primero = (self.__pedidos_creados == 0 and self.__contador_pedidos == 3 * FPS)
 
-                # Salgo del bucle porque ya encontre el mueble de enfrente
+        toca_siguiente = (self.__pedidos_creados > 0 and self.__pedidos_creados < total_pedidos
+                          and self.__contador_pedidos >= self.__pedidos_creados * intervalo)
+        # Lo ultimo significa que el contador sea mayor a la duración del servicio(fps) entre el total de pedidos
+        # para que salgan distribuidos entre el tiempo del intervalo
 
+        # Creamos pedido solo si toca y no superamos el máximo a la vez
+        if (toca_primero or toca_siguiente) and len(self.__pedidos) < MAX_PEDIDOS_MISMOTIEMPO:
+            receta = random.choice(list(RECETAS.keys()))
+            puntos = RECETAS[receta][2]
+            tiempo_frames = RECETAS[receta][3] * FPS
+            penalizacion = RECETAS[receta][4]
+
+            self.__pedidos.append(Pedido(receta, puntos, tiempo_frames, penalizacion))
+            self.__pedidos_creados += 1
+
+        # Guardamos aquí los pedidos a los que se les ha acabado el tiempo
+        pedidos_caducados = []
+
+        # Restamos 1 fotograma a cada pedido activo y miramos si ha caducado
+        for pedido in self.__pedidos:
+            pedido.descontar_tiempo()
+            if pedido.tiempo_restante <= 0:
+                pedidos_caducados.append(pedido)
+
+        # Quitamos los pedidos caducados, sumamos fallo y restamos puntos sin bajar de 0
+        for pedido in pedidos_caducados:
+            self.__pedidos.remove(pedido)
+            self.__fallos += 1
+            self.__puntuacion = max(0, self.__puntuacion - pedido.penalizacion)
 
     def dibujar(self):
         # Borramos toda la pantalla pintándola de negro antes de dibujar el nuevo fotograma
@@ -256,3 +317,33 @@ class Cocina:
         # Dibujamos a los dos chefs por encima de todo
         self.__chef1.draw()
         self.__chef2.draw()
+
+        # Dibujamos las tarjetas de los pedidos activos encima de la cocina
+        self.dibujar_pedidos()
+
+    def dibujar_pedidos(self):
+        # Posición inicial y tamaño compacto en la franja superior
+        x_base = 3
+        y_base = 15
+        alto = 13
+        espacio = 2
+        x_actual = x_base
+
+        # Recorremos los pedidos activos y los colocamos uno al lado del otro
+        for pedido in self.__pedidos:
+            segundos = max(0, pedido.tiempo_restante // FPS)
+            nombre = str(pedido.receta).replace("_", " ")
+            texto = f"{nombre} {segundos}s"
+
+            # Cada carácter en pyxel.text mide 4 píxeles de ancho + márgenes laterales
+            ancho = max(44, len(texto) * 4 + 6)
+
+            # Fondo y borde ajustados al tamaño del texto
+            pyxel.rect(x_actual, y_base, ancho, alto, 1)
+            pyxel.rectb(x_actual, y_base, ancho, alto, 7)
+
+            # Pintamos el texto dentro del recuadro
+            pyxel.text(x_actual + 3, y_base + 4, texto, 7)
+
+            # Avanzamos la X para el siguiente pedido en horizontal
+            x_actual += ancho + espacio
