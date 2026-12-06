@@ -4,7 +4,7 @@ from constantes import (ANCHO_PANTALLA, ALTO_TABLERO, FPS, DURACION_SERVICIO, PO
                         DIB_SUELO, DIB_SARTEN, DIB_BASURA, DIB_PLATOS, DIB_BATIDORA, DIB_TABLA, DIB_ENTREGA, DIB_PASO,
                         TAMANO_CASILLA, ALTO_COCINA, filas, columnas, DIB_INGREDIENTES, DIB_ENCIMERA, DIB_PARED, DIB_CAJONES)
 
-from entidades import Chef, Estacion, Ingrediente
+from entidades import Chef, Estacion, Ingrediente, Plato
 
 class Cocina:
     # Esta clase controla toda la partida: el tablero, el reloj, los puntos, los fallos y a los dos cocineros
@@ -107,8 +107,11 @@ class Cocina:
                 # Si es un cajon y tiene las manos vacias, cojo el ingrediente
                 elif estacion.tipo == "cajon" and chef.objeto_en_mano is None:
                     chef.objeto_en_mano = Ingrediente(estacion.ingrediente_dispensador, "entero")
-
-                # Si es otro mueble (tabla, batidora, sarten, platos...), dejo o cojo lo de encima
+                #Si es la pila de platos y tiene las manos vacias, cojo un plato
+                elif estacion.tipo == "platos" and chef.objeto_en_mano is None:
+                    chef.objeto_en_mano = Plato()
+                    #Le doy un plato vacio para que lo lleve
+                # Si es otro mueble (tabla, batidora, sarten...), dejo o cojo lo de encima
                 elif estacion.tipo not in ("cajon", "basura", "entrega"):
                     if chef.objeto_en_mano is not None and estacion.objeto_encima is None:
                         estacion.objeto_encima = chef.objeto_en_mano
@@ -119,6 +122,7 @@ class Cocina:
                     elif chef.objeto_en_mano is None and estacion.objeto_encima is not None:
                         chef.objeto_en_mano = estacion.objeto_encima
                         estacion.objeto_encima = None
+
 
                 # Salgo del bucle porque ya encontre el mueble de enfrente
 
