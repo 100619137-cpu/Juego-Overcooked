@@ -99,7 +99,7 @@ class Cocina:
             # Calculo la diferencia en X y en Y y miro que este entre -16 y 16
             dif_x = estacion.x - x_frente
             dif_y = estacion.y - y_frente
-            if -16 < dif_x < 16 and -16 < dif_y < 16:
+            if -10 < dif_x < 10 and -10 < dif_y < 10:
                 # Si es la basura y lleva algo en la mano, lo tiro
                 if estacion.tipo == "basura" and chef.objeto_en_mano is not None:
                     chef.objeto_en_mano = None

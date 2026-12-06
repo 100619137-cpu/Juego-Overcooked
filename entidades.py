@@ -137,30 +137,30 @@ class Chef:
         # Controles para el Chef 1 (WASD para moverse)
         if self._numerochef == 1:
             if pyxel.btn(pyxel.KEY_A) and self._x >= 0:
-                self._x -= 3
+                self._x -= 2
                 self._direccion = "izquierda"
             if pyxel.btn(pyxel.KEY_D) and self._x <= 176:
-                self._x += 3
+                self._x += 2
                 self._direccion = "derecha"
             if pyxel.btn(pyxel.KEY_W) and self._y >= 48:
-                self._y -= 3
+                self._y -= 2
                 self._direccion= "arriba"
             if pyxel.btn(pyxel.KEY_S) and self._y <= 80:
-                self._y += 3
+                self._y += 2
                 self._direccion = "abajo"
         # Controles para el Chef 2 (Flechas para moverse)
         elif self._numerochef == 2:
             if pyxel.btn(pyxel.KEY_LEFT) and self._x >= 0:
-                self._x -= 3
+                self._x -= 2
                 self._direccion = "izquierda"
             if pyxel.btn(pyxel.KEY_RIGHT) and self._x <= 176:
-                self._x += 3
+                self._x += 2
                 self._direccion = "derecha"
             if pyxel.btn(pyxel.KEY_UP) and self._y >= 112:
-                self._y -= 3
+                self._y -= 2
                 self._direccion = "arriba"
             if pyxel.btn(pyxel.KEY_DOWN) and self._y <= 144:
-                self._y += 3
+                self._y += 2
                 self._direccion = "abajo"
 
     def draw(self):
