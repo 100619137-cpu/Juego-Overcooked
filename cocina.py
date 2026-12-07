@@ -11,7 +11,7 @@ from entidades import Chef, Estacion, Ingrediente, Plato, Pedido
 
 class Cocina:
     # Esta clase controla toda la partida: el tablero, el reloj, los puntos, los fallos y a los dos cocineros
-    def __init__(self):
+    def __init__(self, nivel = 1, puntuacion = 0):
         # Creo y guardo todos los muebles de la cocina como objetos Estacion (tipo, x, y y lo que dan si es cajon) para saber donde estan y poder interactuar con ellos
         self.__estaciones = (
             Estacion("cajon", 0, 32, "cebolla"),
@@ -61,12 +61,14 @@ class Cocina:
         # Lista donde iremos metiendo las comandas que pidan los clientes
         self.__pedidos = []
         # Contador de puntos ganados y de platos fallados (si llega a 3 fallos se pierde)
-        self.__puntuacion = 0
+        self.__puntuacion = puntuacion
         self.__fallos = 0
+        self.__game_over = False
         # Contador de fotogramas para saber cuándo toca sacar pedidos y el nivel en el que estamos y los pedidos
         self.__contador_pedidos = 0
-        self.__nivel = 1
+        self.__nivel = nivel
         self.__pedidos_creados = 0
+        self.__juego_terminado = False
         # Calculamos cuántos fotogramas dura la partida
         self.__frames_restantes = DURACION_SERVICIO * FPS
         # Creamos a los dos jugadores en sus casillas iniciales, pasándoles (x, y) y su número (1 o 2)
@@ -93,17 +95,29 @@ class Cocina:
         return self.__fallos
 
     @property
+    def game_over(self):
+        return self.__game_over
+    @property
+    def juego_terminado(self):
+        return self.__juego_terminado
+
+    @property
     def chef1(self):
         return self.__chef1
 
     @property
     def chef2(self):
         return self.__chef2
+    @property
+    def nivel(self):
+        return self.__nivel
 
     def tiempo(self):
         # Restamos un fotograma al tiempo restante en cada frame
         if self.__frames_restantes > 0:
             self.__frames_restantes -= 1
+            if self.__frames_restantes == 0:
+                self.__juego_terminado = True
 
     def mover_chefs(self):
         # Mueve a los dos cocineros según las teclas pulsadas
@@ -215,12 +229,20 @@ class Cocina:
             self.__pedidos.remove(pedido)
             self.__fallos += 1
             self.__puntuacion = max(0, self.__puntuacion - pedido.penalizacion)
+        #si llega a 3 fallos, el juego termina por gameover
+        if self.__fallos >= 3:
+            self.__game_over = True
+
+
+
+
+
 
     def dibujar(self):
         # Borramos toda la pantalla pintándola de negro antes de dibujar el nuevo fotograma
         pyxel.cls(0)
 
-        # --- 1. CÁLCULO Y DIBUJO DEL MARCADOR SUPERIOR ---
+        #Calculamos los segundos que quedan
         segundos_totales = self.__frames_restantes // FPS
         minutos = segundos_totales // 60
         segundos = segundos_totales % 60
@@ -235,7 +257,7 @@ class Cocina:
         pyxel.text(80, 4, f"PTS:{self.__puntuacion:03d}", 10)
         pyxel.text(144, 4, f"T:{minutos:02d}:{segundos:02d}", 7)
 
-        # --- 2. DIBUJO DEL TABLERO (SUELO Y MUEBLES SEGÚN EL MAPA) ---
+
         # Dibujamos todas las filas de manera que se divida el mapa en filas y columnas, y de ahi pintamos cada casilla como el suelo
         for fila in range(filas):
             for col in range(columnas):
@@ -251,7 +273,7 @@ class Cocina:
                     pyxel.blt(x, y, 0, DIB_PARED[0], DIB_PARED[1], TAMANO_CASILLA, TAMANO_CASILLA)
         for x in (16, 48, 112, 160):
             pyxel.blt(x, 96, 0, DIB_PASO[0], DIB_PASO[1], TAMANO_CASILLA, TAMANO_CASILLA)
-        # --- 3. DIBUJO DE LA COMIDA, CAOJONES Y DE LOS CHEFS ---
+        #dibujamos la comida donde tiene que ir
 
             # Cajones e ingredientes de arriba (fila 0 -> y = 32)
             pyxel.blt(0, 32, 0, DIB_CAJONES["cebolla"][0], DIB_CAJONES["cebolla"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
@@ -320,7 +342,19 @@ class Cocina:
 
         # Dibujamos las tarjetas de los pedidos activos encima de la cocina
         self.dibujar_pedidos()
+        #hacemos q si el juego ha terminado por fallos, que la pantalla se ponga en negro y salga la puntuacion alcanzada
+        if self.__game_over:
+            pyxel.cls(0)
 
+            pyxel.text(78,78, "GAME OVER", 7)
+            pyxel.text(78, 87, f"PUNTOS: {self.__puntuacion:03d}", 7)
+            pyxel.text(70, 95, f"Pulsa R para empezar de nuevo", 7)
+        #si el juego termina porque el tiempo se agota pero no se han cometido 3 errores, sale pantalla para cambiar de nivel
+        if self.__frames_restantes == 0:
+            pyxel.cls(0)
+            pyxel.text(74, 78, "BIEN JUGADO", 7)
+            pyxel.text(74, 87, f"PUNTOS: {self.__puntuacion:03d}", 7)
+            pyxel.text(46, 100, "PULSA ESPACIO PARA SEGUIR", 7)
     def dibujar_pedidos(self):
         # Posición inicial y tamaño compacto en la franja superior
         x_base = 3
