@@ -145,10 +145,6 @@ class Cocina:
                 if estacion.tipo == "basura" and chef.objeto_en_mano is not None:
                     chef.objeto_en_mano = None
 
-                # Si es un cajon y tiene las manos vacias, cojo el ingrediente
-                elif estacion.tipo == "cajon" and chef.objeto_en_mano is None:
-                    chef.objeto_en_mano = Ingrediente(estacion.ingrediente_dispensador, "entero")
-
                 elif estacion.tipo == "cajon" and isinstance(chef.objeto_en_mano, Plato):
                     # Meto el ingrediente del cajon directo en el plato que llevo
                     chef.objeto_en_mano.anadir_ingrediente(Ingrediente(estacion.ingrediente_dispensador, "entero"),
@@ -436,6 +432,21 @@ class Cocina:
 
         for estacion in self.__estaciones:
             estacion.draw()
+
+            for estacion in self.__estaciones:
+                estacion.draw()
+                # Si hay una lista encima (p. ej. al dejar cosas en la tabla), dibujo el último elemento
+                if isinstance(estacion.objeto_encima, list) and len(estacion.objeto_encima) > 0:
+                    ultimo = estacion.objeto_encima[-1]
+                    # Quito "_cortada" para buscar el sprite que toca
+                    if ultimo.endswith("_cortada"):
+                        ing = ultimo.replace("_cortada", "")
+                        if ing in DIB_INGREDIENTES and "cortado" in DIB_INGREDIENTES[ing]:
+                            spr = DIB_INGREDIENTES[ing]["cortado"]
+                            pyxel.blt(estacion.x, estacion.y, 0, spr[0], spr[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
+                    elif ultimo in DIB_INGREDIENTES and "entero" in DIB_INGREDIENTES[ultimo]:
+                        spr = DIB_INGREDIENTES[ultimo]["entero"]
+                        pyxel.blt(estacion.x, estacion.y, 0, spr[0], spr[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
         # Dibujamos a los dos chefs por encima de todo
         self.__chef1.draw()
