@@ -53,35 +53,38 @@ class Plato:
         self._receta_terminada = None
 
     def anadir_ingrediente(self, ingrediente, recetas):
-        # Si está cortado, uso "nombre_cortado"; si no, solo su nombre
+        # Si está cortado, uso "nombre_cortada"; si no, solo su nombre
         if ingrediente.estado == "cortado":
-            clave = f"{ingrediente.nombre}_cortado"
+            clave = f"{ingrediente.nombre}_cortada"
         else:
             clave = ingrediente.nombre
 
         # Meto el ingrediente dentro del plato
         self._ingredientes.append(clave)
 
-        # Compruebo si los ingredientes del plato coinciden con alguna receta
-        if "tomate_cortado" in self._ingredientes and "cebolla_cortada" in self._ingredientes and len(
-                self._ingredientes) == 2:
-            self._receta_terminada = "gazpacho"
-        elif "patata_cortada" in self._ingredientes and "cebolla_cortada" in self._ingredientes and "huevo" in self._ingredientes and len(
-                self._ingredientes) == 3:
-            self._receta_terminada = "tortilla"
-        elif "patata_cortada" in self._ingredientes and "huevo" in self._ingredientes and "chorizo_cortado" in self._ingredientes and len(
-                self._ingredientes) == 3:
-            self._receta_terminada = "huevos_rotos"
-
     def draw(self, x, y):
-        # Dibuja el plato vacío o con el sprite de la receta terminada
+        # Si el plato ya tiene una receta terminada, pintamos su dibujo final directamente
         if self._receta_terminada in DIB_PLATOS_TERMINADOS:
             u, v = DIB_PLATOS_TERMINADOS[self._receta_terminada]
-        else:
-            u, v = DIB_PLATO_VACIO
+            pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+            return
+
+        # Si todavía no está hecha la receta, primero pintamos el plato vacío
+        u, v = DIB_PLATO_VACIO
         pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
+        # Recorremos cada ingrediente que hemos ido metiendo en el plato
+        for ing in self._ingredientes:
+            if ing.endswith("_cortada"):
+                nombre = ing.replace("_cortada", "")
+                estado = "cortado"
+            else:
+                nombre = ing
+                estado = "entero"
 
+            if nombre in DIB_INGREDIENTES and estado in DIB_INGREDIENTES[nombre]:
+                u, v = DIB_INGREDIENTES[nombre][estado]
+                pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
 class Estacion:
     # Representa cada mueble o casilla con la que puede interactuar el chef
@@ -117,8 +120,22 @@ class Estacion:
         self._objeto_encima = nuevo_objeto
 
     def draw(self):
-         # Si el mueble tiene un plato o ingrediente encima, lo dibuja en su posición
-            if self._objeto_encima is not None:
+        # Si hay algo encima de la estacion, lo dibujo segun el tipo que sea
+        if self._objeto_encima is not None:
+            # Si es una lista (por ejemplo lo que dejamos en tabla, batidora o sarten), dibujo cada cosa
+            if isinstance(self._objeto_encima, list):
+                for item in self._objeto_encima:
+                    if item.endswith("_cortado"):
+                        nombre = item[:-8]
+                        estado = "cortado"
+                    else:
+                        nombre = item
+                        estado = "entero"
+                    if nombre in DIB_INGREDIENTES and estado in DIB_INGREDIENTES[nombre]:
+                        u, v = DIB_INGREDIENTES[nombre][estado]
+                        pyxel.blt(self._x, self._y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+            # Si no es una lista (un Ingrediente o Plato), uso su propio draw
+            else:
                 self._objeto_encima.draw(self._x, self._y)
 
 

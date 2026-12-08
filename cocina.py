@@ -148,6 +148,12 @@ class Cocina:
                 # Si es un cajon y tiene las manos vacias, cojo el ingrediente
                 elif estacion.tipo == "cajon" and chef.objeto_en_mano is None:
                     chef.objeto_en_mano = Ingrediente(estacion.ingrediente_dispensador, "entero")
+
+                elif estacion.tipo == "cajon" and isinstance(chef.objeto_en_mano, Plato):
+                    # Meto el ingrediente del cajon directo en el plato que llevo
+                    chef.objeto_en_mano.anadir_ingrediente(Ingrediente(estacion.ingrediente_dispensador, "entero"),
+                    RECETAS)
+
                 #Si es la pila de platos y tiene las manos vacias, cojo un plato
                 elif estacion.tipo == "platos" and chef.objeto_en_mano is None:
                     chef.objeto_en_mano = Plato()
@@ -175,6 +181,74 @@ class Cocina:
                         chef.objeto_en_mano.anadir_ingrediente(estacion.objeto_encima, RECETAS)
                         estacion.objeto_encima = None
 
+                    elif (isinstance(chef.objeto_en_mano, Plato) and len(chef.objeto_en_mano.ingredientes) == 0 and
+                    chef.objeto_en_mano.receta_terminada is None and estacion.objeto_encima is not None and estacion.tipo in (
+                    "tabla", "batidora", "sarten")):
+                        # Saco lo que habia en la tabla, batidora o sarten al plato vacio
+                        if isinstance(estacion.objeto_encima, str):
+                            chef.objeto_en_mano.receta_terminada = estacion.objeto_encima
+                        elif isinstance(estacion.objeto_encima, list):
+                            for cosa in estacion.objeto_encima:
+                                chef.objeto_en_mano.ingredientes.append(cosa)
+
+                            # Compruebo si lo que sacamos de batidora o sarten forma una receta
+                            if estacion.tipo in ("batidora", "sarten"):
+                                # Recorro todas las recetas disponibles
+                                for nombre_receta, datos_receta in RECETAS.items():
+                                    # Compruebo si la receta se hace en este aparato
+                                    if datos_receta[1] == estacion.tipo:
+                                        ingredientes_receta = datos_receta[0]
+                                        # Miro si tiene la misma cantidad de ingredientes
+                                        if len(chef.objeto_en_mano.ingredientes) == len(ingredientes_receta):
+                                            coincide = True
+                                            # Compruebo que esten todos los ingredientes necesarios
+                                            for ing_req in ingredientes_receta:
+                                                if ing_req not in chef.objeto_en_mano.ingredientes:
+                                                    coincide = False
+                                            # Si coincide todo, marco la receta como terminada en el plato
+                                            if coincide:
+                                                chef.objeto_en_mano.receta_terminada = nombre_receta
+
+                            estacion.objeto_encima = None
+
+                        estacion.objeto_encima = None
+
+                        # Compruebo si lo que sacamos de batidora o sarten forma una receta
+                        if estacion.tipo in ("batidora", "sarten"):
+                            # Recorro todas las recetas disponibles
+                            for nombre_receta, datos_receta in RECETAS.items():
+                                # Compruebo si la receta se hace en este aparato
+                                if datos_receta[0] == estacion.tipo:
+                                    ingredientes_receta = datos_receta[1]
+                                    # Miro si tiene la misma cantidad de ingredientes
+                                    if len(chef.objeto_en_mano.ingredientes) == len(ingredientes_receta):
+                                        coincide = True
+                                        # Compruebo que esten todos los ingredientes necesarios
+                                        for ing_req in ingredientes_receta:
+                                            if ing_req not in chef.objeto_en_mano.ingredientes:
+                                                coincide = False
+                                        # Si coincide todo, marco la receta como terminada en el plato
+                                        if coincide:
+                                            chef.objeto_en_mano.receta_terminada = nombre_receta
+
+                    elif isinstance(chef.objeto_en_mano, Plato) and estacion.tipo in ("tabla", "batidora",
+                    "sarten") and estacion.objeto_encima is None:
+                        # Si hay cosas en el plato, las paso al aparato y vacio el plato para no duplicarlo
+                        if len(chef.objeto_en_mano.ingredientes) > 0:
+                            if chef.objeto_en_mano.receta_terminada is not None:
+                                estacion.objeto_encima = chef.objeto_en_mano.receta_terminada
+                            else:
+                                estacion.objeto_encima = list(chef.objeto_en_mano.ingredientes)
+                                if estacion.tipo == "tabla":
+                                    lista_nueva = []
+                                    for cosa in estacion.objeto_encima:
+                                        if cosa in ("tomate", "patata", "cebolla", "chorizo"):
+                                            lista_nueva.append(cosa + "_cortada")
+                                        else:
+                                            lista_nueva.append(cosa)
+                                    estacion.objeto_encima = lista_nueva
+                            chef.objeto_en_mano.vaciar()
+
                     elif chef.objeto_en_mano is not None and estacion.objeto_encima is None:
                         estacion.objeto_encima = chef.objeto_en_mano
                         chef.objeto_en_mano = None
@@ -183,11 +257,38 @@ class Cocina:
                             if "cortado" in DIB_INGREDIENTES[estacion.objeto_encima.nombre]:
                                 estacion.objeto_encima.estado = "cortado"
 
-                    elif chef.objeto_en_mano is None and estacion.objeto_encima is not None:
-                        chef.objeto_en_mano = estacion.objeto_encima
-                        estacion.objeto_encima = None
 
-            # Actualiza el contador y crea pedidos cuando toca
+                        # Si se deja dentro de la batidora, cambia su estado a batido
+                        elif estacion.tipo == "batidora" and isinstance(estacion.objeto_encima, Ingrediente):
+                            # Marcamos el ingrediente como batido
+                            estacion.objeto_encima.estado = "batido"
+
+                        # Si se deja dentro de la sartén, cambia su estado a cocinado
+                        elif estacion.tipo == "sarten" and isinstance(estacion.objeto_encima, Ingrediente):
+                            # Marcamos el ingrediente como cocinado
+                            estacion.objeto_encima.estado = "cocinado"
+
+
+                    # Si tiene las manos vacías, solo puede recogerlo si no es tabla, batidora ni sartén
+                    elif chef.objeto_en_mano is None and estacion.objeto_encima is not None:
+                        # Comprobamos que no sea un aparato donde hace falta plato para sacar
+                        if estacion.tipo != "tabla" and estacion.tipo != "batidora" and estacion.tipo != "sarten":
+                            # Pasamos el objeto de la estación a la mano del chef
+                            chef.objeto_en_mano = estacion.objeto_encima
+                            # Dejamos vacía la estación
+                            estacion.objeto_encima = None
+
+                    # Si llevo un plato vacio y en tabla, batidora o sarten hay algo, lo paso al plato
+                    elif (isinstance(chef.objeto_en_mano, Plato) and len(chef.objeto_en_mano.ingredientes) == 0 and
+                    chef.objeto_en_mano.receta_terminada is None and estacion.objeto_encima is not None and
+                    estacion.tipo in ("tabla", "batidora", "sarten")):
+                        if isinstance(estacion.objeto_encima, str):
+                            chef.objeto_en_mano.receta_terminada = estacion.objeto_encima
+                        elif isinstance(estacion.objeto_encima, list):
+                            for cosa in estacion.objeto_encima:
+                                chef.objeto_en_mano.ingredientes.append(cosa)
+                        estacion.objeto_encima = None
+    # Actualiza el contador y crea pedidos cuando toca
 
     def actualizar_pedidos(self):
         # Sumamos 1 fotograma cada vez que se ejecuta este metodo

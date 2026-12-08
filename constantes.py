@@ -67,11 +67,9 @@ DIB_CAJONES = {
 
 #RECETAS: NOMBRE, INGREDIENTES, APARATO, PUNTOS, TIEMPO Y PENALIZACIÓN (utilizanndo un diccionario)
 
-RECETAS={
-    "gazpacho": (["tomate_cortado", "cebolla_cortada"], "batidora", 10, 48, 5),
+RECETAS = {"gazpacho": (["tomate_cortada", "cebolla_cortada"], "batidora", 10, 48, 5),
     "tortilla": (["patata_cortada", "cebolla_cortada", "huevo"], "sarten", 12, 60, 6),
-    "huevos_rotos": (["patata_cortada", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6)}
-
+    "huevos_rotos": (["patata_cortada", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6),}
 #Orientación de los elementos de la cocina
 
 
