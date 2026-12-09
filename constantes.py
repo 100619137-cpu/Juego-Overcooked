@@ -69,7 +69,7 @@ DIB_CAJONES = {
 
 RECETAS = {"gazpacho": (["tomate_cortada", "cebolla_cortada"], "batidora", 10, 48, 5),
     "tortilla": (["patata_cortada", "cebolla_cortada", "huevo"], "sarten", 12, 60, 6),
-    "huevos_rotos": (["patata_cortada", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6),}
+    "huevos_rotos": (["patata_cortada", "huevo", "chorizo_cortada"], "sarten", 12, 60, 6),}
 #Orientación de los elementos de la cocina
 
 

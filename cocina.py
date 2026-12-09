@@ -131,6 +131,7 @@ class Cocina:
         if pyxel.btnp(pyxel.KEY_SHIFT):
             self.accion_chef(self.__chef2)
 
+
     def accion_chef(self, chef):
         # Miro que casilla tiene delante el chef
         x_frente, y_frente = chef.casilla_enfrente()
@@ -143,7 +144,10 @@ class Cocina:
             if -10 < dif_x < 10 and -10 < dif_y < 10:
                 # Si es la basura y lleva algo en la mano, lo tiro
                 if estacion.tipo == "basura" and chef.objeto_en_mano is not None:
-                    chef.objeto_en_mano = None
+                    if isinstance(chef.objeto_en_mano, Plato):
+                        # Vacio el plato pero me lo quedo
+                        chef.objeto_en_mano.vaciar()
+
 
                 elif estacion.tipo == "cajon" and isinstance(chef.objeto_en_mano, Plato):
                     # Meto el ingrediente del cajon directo en el plato que llevo
@@ -159,18 +163,18 @@ class Cocina:
                 elif estacion.tipo == "entrega" and isinstance(chef.objeto_en_mano, Plato):
                     plato = chef.objeto_en_mano
                     entregado_ok = False
-
+                    #si se completa el pedido, se añaden los puntos, y se quita el pedido
                     for pedido in self.__pedidos:
                         if not entregado_ok and plato.receta_terminada is not None and pedido.receta == plato.receta_terminada:
                             self.__puntuacion += pedido.puntos
                             self.__pedidos.remove(pedido)
                             entregado_ok = True
-
+                    #si no se entrega o se entrega mal se alade un fallo
                     if not entregado_ok:
                         self.__fallos += 1
 
                     chef.objeto_en_mano = None
-                    accion_realizada = True
+
                 elif estacion.tipo not in ("cajon", "basura", "entrega"):
                     # Si llevo un plato y encima hay un ingrediente, lo meto en el plato
                     if isinstance(chef.objeto_en_mano, Plato) and isinstance(estacion.objeto_encima, Ingrediente):
@@ -227,14 +231,18 @@ class Cocina:
                                         if coincide:
                                             chef.objeto_en_mano.receta_terminada = nombre_receta
 
-                    elif isinstance(chef.objeto_en_mano, Plato) and estacion.tipo in ("tabla", "batidora",
-                    "sarten") and estacion.objeto_encima is None:
+                    # si el cocinero tiene el plato en la mano pero no tiene la receta terminada, dentro de la tabla, batidora y sarten, si no hay nada, o si hay mas de una cosa, le permite stackear objetos dentro y hacer la funcion que tendria que hacer
+                    elif (isinstance(chef.objeto_en_mano, Plato) and chef.objeto_en_mano.receta_terminada is None
+                          and estacion.tipo in ("tabla", "batidora", "sarten")
+                          and (estacion.objeto_encima is None or isinstance(estacion.objeto_encima, list))):
+
                         # Si hay cosas en el plato, las paso al aparato y vacio el plato para no duplicarlo
                         if len(chef.objeto_en_mano.ingredientes) > 0:
                             if chef.objeto_en_mano.receta_terminada is not None:
                                 estacion.objeto_encima = chef.objeto_en_mano.receta_terminada
+                            #si no esta terminada la receta, dentro de las estaciones aparecen todas las cosas que tienes, y las puedes ir apilando siempre añadiendo lo q tiene el cocinero en la mano
                             else:
-                                estacion.objeto_encima = list(chef.objeto_en_mano.ingredientes)
+                                estacion.objeto_encima = (estacion.objeto_encima or []) + chef.objeto_en_mano.ingredientes
                                 if estacion.tipo == "tabla":
                                     lista_nueva = []
                                     for cosa in estacion.objeto_encima:
@@ -248,14 +256,11 @@ class Cocina:
                     elif chef.objeto_en_mano is not None and estacion.objeto_encima is None:
                         estacion.objeto_encima = chef.objeto_en_mano
                         chef.objeto_en_mano = None
-                        # si se mete dentro de la tabla de cortar, te lo devuelve automaticamente cortado el objeto que le hayas dado
-                        if estacion.tipo == "tabla" and isinstance(estacion.objeto_encima, Ingrediente):
-                            if "cortado" in DIB_INGREDIENTES[estacion.objeto_encima.nombre]:
-                                estacion.objeto_encima.estado = "cortado"
+
 
 
                         # Si se deja dentro de la batidora, cambia su estado a batido
-                        elif estacion.tipo == "batidora" and isinstance(estacion.objeto_encima, Ingrediente):
+                        if estacion.tipo == "batidora" and isinstance(estacion.objeto_encima, Ingrediente):
                             # Marcamos el ingrediente como batido
                             estacion.objeto_encima.estado = "batido"
 
@@ -280,10 +285,7 @@ class Cocina:
                     estacion.tipo in ("tabla", "batidora", "sarten")):
                         if isinstance(estacion.objeto_encima, str):
                             chef.objeto_en_mano.receta_terminada = estacion.objeto_encima
-                        elif isinstance(estacion.objeto_encima, list):
-                            for cosa in estacion.objeto_encima:
-                                chef.objeto_en_mano.ingredientes.append(cosa)
-                        estacion.objeto_encima = None
+
     # Actualiza el contador y crea pedidos cuando toca
 
     def actualizar_pedidos(self):
@@ -395,21 +397,6 @@ class Cocina:
             pyxel.blt(16, 160, 0, DIB_INGREDIENTES["patata"]["entero"][0], DIB_INGREDIENTES["patata"]["entero"][1],
                       TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
-        # Dibujamos las casillas de comida individualmente en cada casilla correspondiente
-        pyxel.blt(0, 32, 0, DIB_INGREDIENTES["cebolla"]["entero"][0],DIB_INGREDIENTES["cebolla"]["entero"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(16, 32, 0, DIB_INGREDIENTES["huevo"]["entero"][0],DIB_INGREDIENTES["huevo"]["entero"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(32, 32, 0, DIB_INGREDIENTES["chorizo"]["entero"][0],DIB_INGREDIENTES["chorizo"]["entero"][1] ,TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(0, 160, 0, DIB_INGREDIENTES["tomate"]["entero"][0],DIB_INGREDIENTES["tomate"]["entero"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(16, 160, 0, DIB_INGREDIENTES["patata"]["entero"][0],DIB_INGREDIENTES["patata"]["entero"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        # Si alguna estación tiene un ingrediente o plato encima, lo dibuja
-
-        # Dibujamos las casillas de comida individualmente en cada casilla correspondiente
-
-
-        pyxel.blt(0, 32, 0, DIB_INGREDIENTES["cebolla"]["entero"][0], DIB_INGREDIENTES["cebolla"]["entero"][1],
-                  TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(16, 160, 0, DIB_INGREDIENTES["patata"]["entero"][0], DIB_INGREDIENTES["patata"]["entero"][1],
-                  TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
         # Fila 0 (y = 32): tabla, batidora, entrega
 
@@ -430,23 +417,22 @@ class Cocina:
         pyxel.blt(112, 160, 0, DIB_SARTEN[0], DIB_SARTEN[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
         pyxel.blt(144, 160, 0, DIB_PLATOS[0], DIB_PLATOS[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
+
+
         for estacion in self.__estaciones:
             estacion.draw()
-
-            for estacion in self.__estaciones:
-                estacion.draw()
-                # Si hay una lista encima (p. ej. al dejar cosas en la tabla), dibujo el último elemento
-                if isinstance(estacion.objeto_encima, list) and len(estacion.objeto_encima) > 0:
-                    ultimo = estacion.objeto_encima[-1]
-                    # Quito "_cortada" para buscar el sprite que toca
-                    if ultimo.endswith("_cortada"):
-                        ing = ultimo.replace("_cortada", "")
-                        if ing in DIB_INGREDIENTES and "cortado" in DIB_INGREDIENTES[ing]:
-                            spr = DIB_INGREDIENTES[ing]["cortado"]
-                            pyxel.blt(estacion.x, estacion.y, 0, spr[0], spr[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-                    elif ultimo in DIB_INGREDIENTES and "entero" in DIB_INGREDIENTES[ultimo]:
-                        spr = DIB_INGREDIENTES[ultimo]["entero"]
+            # Si hay una lista encima (p. ej. al dejar cosas en la tabla), dibujo el último elemento
+            if isinstance(estacion.objeto_encima, list) and len(estacion.objeto_encima) > 0:
+                ultimo = estacion.objeto_encima[-1]
+                # Quito "_cortada" para buscar el sprite que toca
+                if ultimo.endswith("_cortada"):
+                    ing = ultimo.replace("_cortada", "")
+                    if ing in DIB_INGREDIENTES and "cortado" in DIB_INGREDIENTES[ing]:
+                        spr = DIB_INGREDIENTES[ing]["cortado"]
                         pyxel.blt(estacion.x, estacion.y, 0, spr[0], spr[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
+                elif ultimo in DIB_INGREDIENTES and "entero" in DIB_INGREDIENTES[ultimo]:
+                    spr = DIB_INGREDIENTES[ultimo]["entero"]
+                    pyxel.blt(estacion.x, estacion.y, 0, spr[0], spr[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
         # Dibujamos a los dos chefs por encima de todo
         self.__chef1.draw()

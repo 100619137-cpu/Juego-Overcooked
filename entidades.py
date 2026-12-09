@@ -141,13 +141,13 @@ class Estacion:
 
 class Chef:
     # Representa a cada uno de los dos jugadores que se mueven y cocinan
-    def __init__(self, x, y, numerochef=1, acciones=False, cocina=None, direccion="derecha"):
+    def __init__(self, x, y, numerochef=1, direccion="derecha"):
         # Guardamos posicion, numero de jugador (1 o 2), direccion hacia la que mira y lo que lleva en la mano
         self._x = x
         self._y = y
         self._numerochef = numerochef
-        self._acciones = acciones
-        self._cocina = cocina
+
+
         self._direccion = direccion
         # Guarda el Ingrediente o Plato que lleva cogido el chef (empieza con las manos vacias: None)
         self._objeto_en_mano = None
@@ -164,43 +164,47 @@ class Chef:
     def direccion(self):
         return self._direccion
 
-    @property
-    def acciones(self):
-        return self._acciones
 
-    @acciones.setter
-    def acciones(self, acciones):
-        self._acciones = acciones
 
     def movimiento(self):
         # Controles para el Chef 1 (WASD para moverse)
         if self._numerochef == 1:
-            if pyxel.btn(pyxel.KEY_A) and self._x >= 0:
-                self._x -= 2
+            if pyxel.btn(pyxel.KEY_A):
+                #esto va para todo. Primero cambia de direccion, porque sino si esta en un borde no se puede girar, y luego, si esta dentro de su rango de movimiento, se puede mover
                 self._direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_D) and self._x <= 176:
-                self._x += 2
+                if self._x >= 0:
+                    self._x -= 2
+            if pyxel.btn(pyxel.KEY_D):
                 self._direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_W) and self._y >= 48:
-                self._y -= 2
-                self._direccion= "arriba"
-            if pyxel.btn(pyxel.KEY_S) and self._y <= 80:
-                self._y += 2
-                self._direccion = "abajo"
-        # Controles para el Chef 2 (Flechas para moverse)
-        elif self._numerochef == 2:
-            if pyxel.btn(pyxel.KEY_LEFT) and self._x >= 0:
-                self._x -= 2
-                self._direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_RIGHT) and self._x <= 176:
-                self._x += 2
-                self._direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_UP) and self._y >= 112:
-                self._y -= 2
+                if self._x <= 176:
+                    self._x += 2
+            if pyxel.btn(pyxel.KEY_W):
                 self._direccion = "arriba"
-            if pyxel.btn(pyxel.KEY_DOWN) and self._y <= 144:
-                self._y += 2
+                if self._y >= 48:
+                    self._y -= 2
+            if pyxel.btn(pyxel.KEY_S):
                 self._direccion = "abajo"
+                if self._y <= 80:
+                    self._y += 2
+            # Controles para el Chef 2 (Flechas)
+        elif self._numerochef == 2:
+            if pyxel.btn(pyxel.KEY_LEFT):
+                self._direccion = "izquierda"
+                if self._x >= 0:
+                    self._x -= 2
+            if pyxel.btn(pyxel.KEY_RIGHT):
+                self._direccion = "derecha"
+                if self._x <= 176:
+                    self._x += 2
+            if pyxel.btn(pyxel.KEY_UP):
+                self._direccion = "arriba"
+                if self._y >= 112:
+                    self._y -= 2
+            if pyxel.btn(pyxel.KEY_DOWN):
+                self._direccion = "abajo"
+                if self._y <= 144:
+                    self._y += 2
+
 
     def draw(self):
         # Elegimos coordenadas segun el chef y hacia donde mira
