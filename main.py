@@ -21,8 +21,6 @@ class App:
             if pyxel.btnp(pyxel.KEY_R):
                 self.cocina = Cocina()
         else:
-
-
         # si el juego no ha llegado a terminar, actualiza el tiempo de la partida en cada frame
             self.cocina.tiempo()
             self.cocina.mover_chefs()
@@ -34,6 +32,4 @@ class App:
         pyxel.cls(0)
         self.cocina.dibujar()
 
-
-if __name__ == "__main__":
-    App()
+App()

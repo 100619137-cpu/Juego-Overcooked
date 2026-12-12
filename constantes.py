@@ -61,25 +61,65 @@ DIB_CAJONES = {
     "huevo": (0, 80)}
 
 #Agrupamos estos en diccionarios para que vincular directamente el nombre
-#de texto de cada elemento con su sprite "dibujo". Así las clases pueden consultar
-#la imagen en una sola línea sin tener que escribir bloques repetitivos de condicionales
+#de texto de cada elemento con su sprite "dibujo".
 
 
-#RECETAS: NOMBRE, INGREDIENTES, APARATO, PUNTOS, TIEMPO Y PENALIZACIÓN (utilizanndo un diccionario)
+#Recetas: Nombre, ingredientes, elemento, puntuación, tiempo, penalización
 
-RECETAS = {"gazpacho": (["tomate_cortada", "cebolla_cortada"], "batidora", 10, 48, 5),
-    "tortilla": (["patata_cortada", "cebolla_cortada", "huevo"], "sarten", 12, 60, 6),
-    "huevos_rotos": (["patata_cortada", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6),}
-#Orientación de los elementos de la cocina
+RECETAS = {"gazpacho": (["tomate_cortado", "cebolla_cortado"], "batidora", 10, 48, 5),
+    "tortilla": (["patata_cortado", "cebolla_cortado", "huevo"], "sarten", 12, 60, 6),
+    "huevos_rotos": (["patata_cortado", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6),}
 
-
-
+#Mapa de las estaciones
+MAPA_ESTACIONES = [
+    ("cajon", 0, 32, "cebolla"),
+    ("cajon", 16, 32, "huevo"),
+    ("cajon", 32, 32, "chorizo"),
+    ("cajon", 0, 160, "tomate"),
+    ("cajon", 16, 160, "patata"),
+    ("tabla", 64, 32, None),
+    ("batidora", 96, 32, None),
+    ("entrega", 176, 32, None),
+    ("basura", 80, 96, None),
+    ("tabla", 64, 160, None),
+    ("sarten", 112, 160, None),
+    ("platos", 144, 160, None),
+    ("paso", 16, 96, None),
+    ("paso", 48, 96, None),
+    ("paso", 112, 96, None),
+    ("paso", 160, 96, None),
+    ("mesa", 48, 32, None),
+    ("mesa", 80, 32, None),
+    ("mesa", 112, 32, None),
+    ("mesa", 128, 32, None),
+    ("mesa", 144, 32, None),
+    ("mesa", 160, 32, None),
+    ("mesa", 32, 160, None),
+    ("mesa", 48, 160, None),
+    ("mesa", 80, 160, None),
+    ("mesa", 96, 160, None),
+    ("mesa", 128, 160, None),
+    ("mesa", 160, 160, None),
+    ("mesa", 176, 160, None)]
 #Posición inicial de los chefs
 
 POS_INICIAL_CHEF_1=(5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 2 * TAMANO_CASILLA)
 POS_INICIAL_CHEF_2 = (5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 6 * TAMANO_CASILLA)
 
+#Velocidad chefs
+
+VELOCIDAD_CHEFS=2
+
+#Restricciones de movimiento
+MOV_IZQUERDA=0
+MOV_DERECHA=176
+MOV_ARRIBA_CHEF1=48
+MOV_ARRIBA_CHEF2=112
+MOV_ABAJO_CHEF1=80
+MOV_ABAJO_CHEF2=144
+
+#Número de filas y de columnas
 filas =ALTO_COCINA//TAMANO_CASILLA
 columnas= ANCHO_PANTALLA//TAMANO_CASILLA
-#Cada chef empieza en el centro de su zona (columna 5, filas 2 y 6),
+
 

@@ -1,292 +1,259 @@
 import pyxel
-from constantes import TAMANO_CASILLA, DIB_INGREDIENTES, DIB_CHEF_1, DIB_CHEF_2, DIB_PLATO_VACIO, DIB_PLATOS_TERMINADOS
+from constantes import TAMANO_CASILLA, DIB_INGREDIENTES, DIB_CHEF_1, DIB_CHEF_2, DIB_PLATO_VACIO, DIB_PLATOS_TERMINADOS, \
+    MOV_IZQUERDA, MOV_DERECHA, MOV_ARRIBA_CHEF1, MOV_ABAJO_CHEF1, MOV_ARRIBA_CHEF2, MOV_ABAJO_CHEF2, VELOCIDAD_CHEFS
 
 
 class Ingrediente:
-    # Representa cada alimento individual
+    # Representa un alimento con su nombre y su estado actual
     def __init__(self, nombre, estado="entero"):
-        # Cada alimento tiene su nombre y su estado inicial "entero"
-        self._nombre = nombre
-        self._estado = estado
+        # Crea el ingrediente con su nombre y el estado inicial
+        self.__nombre = nombre
+        self.__estado = estado
+        self.__cocinado = False
 
     @property
     def nombre(self):
-        return self._nombre
+        return self.__nombre
 
     @property
     def estado(self):
-        return self._estado
+        return self.__estado
 
     @estado.setter
     def estado(self, nuevo_estado):
-        # Permite cambiar el estado cuando cortamos o cocinamos el ingrediente
-        self._estado = nuevo_estado
+        # Cambia el estado al cortar o cocinar el ingrediente
+        self.__estado = nuevo_estado
+
+    @property
+    def cocinado(self):
+        return self.__cocinado
+
+    @cocinado.setter
+    def cocinado(self, valor):
+        # Marca si ya pasó por batidora o sartén sin borrar si estaba cortado
+        self.__cocinado = valor
 
     def draw(self, x, y):
-        # Dibuja el ingrediente en (x, y) usando el sprite de su estado actual
-        if self._estado in DIB_INGREDIENTES[self._nombre]:
-            u, v = DIB_INGREDIENTES[self._nombre][self._estado]
+        # Dibuja el ingrediente en la posición indicada según su estado
+        if self.__estado in DIB_INGREDIENTES[self.__nombre]:
+            u, v = DIB_INGREDIENTES[self.__nombre][self.__estado]
             pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
 
 class Plato:
-    # Representa un plato donde vamos juntando ingredientes hasta conseguir una receta acabada
+    # Representa un plato donde se guardan ingredientes o una receta terminada
     def __init__(self):
-        self._ingredientes = []
-        self._receta_terminada = None
+        # Empieza vacío y sin ninguna receta terminada
+        self.__ingredientes = []
+        self.__receta_terminada = None
 
     @property
     def ingredientes(self):
-        return self._ingredientes
+        return self.__ingredientes
 
     @property
     def receta_terminada(self):
-        return self._receta_terminada
+        return self.__receta_terminada
 
     @receta_terminada.setter
     def receta_terminada(self, receta):
-        self._receta_terminada = receta
+        self.__receta_terminada = receta
 
     def vaciar(self):
-        # Limpia el plato dejando la lista vacía y quitando la receta
-        self._ingredientes = []
-        self._receta_terminada = None
+        # Quita los ingredientes y borra la receta terminada
+        self.__ingredientes = []
+        self.__receta_terminada = None
 
-    def anadir_ingrediente(self, ingrediente, recetas):
-        # Si está cortado, uso "nombre_cortada"; si no, solo su nombre
-        if ingrediente.estado == "cortado":
-            clave = f"{ingrediente.nombre}_cortada"
-        else:
-            clave = ingrediente.nombre
-
-        # Meto el ingrediente dentro del plato
-        self._ingredientes.append(clave)
+    def anadir_ingrediente(self, ingrediente):
+        # Añade un ingrediente a la lista del plato
+        self.__ingredientes.append(ingrediente)
 
     def draw(self, x, y):
-        # Si el plato ya tiene una receta terminada, pintamos su dibujo final directamente
-        if self._receta_terminada in DIB_PLATOS_TERMINADOS:
-            u, v = DIB_PLATOS_TERMINADOS[self._receta_terminada]
+        # Si ya tiene receta terminada, dibuja el plato final
+        if self.__receta_terminada in DIB_PLATOS_TERMINADOS:
+            u, v = DIB_PLATOS_TERMINADOS[self.__receta_terminada]
             pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
             return
 
-        # Si todavía no está hecha la receta, primero pintamos el plato vacío
+        # Si no, dibuja el plato vacío y encima sus ingredientes
         u, v = DIB_PLATO_VACIO
         pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
-        # Recorremos cada ingrediente que hemos ido metiendo en el plato
-        for ing in self._ingredientes:
-            if ing.endswith("_cortada"):
-                nombre = ing.replace("_cortada", "")
-                estado = "cortado"
-            else:
-                nombre = ing
-                estado = "entero"
-
-            if nombre in DIB_INGREDIENTES and estado in DIB_INGREDIENTES[nombre]:
-                u, v = DIB_INGREDIENTES[nombre][estado]
-                pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+        for ing in self.__ingredientes:
+            ing.draw(x, y)
 
 class Estacion:
-    # Representa cada mueble o casilla con la que puede interactuar el chef
-    def __init__(self, tipo, x, y, ingrediente_dispensador=None):
-        self._tipo = tipo
-        self._x = x
-        self._y = y
-        self._ingrediente_dispensador = ingrediente_dispensador
-        self._objeto_encima = None
+    # Representa un mueble o estación de la cocina
+    def __init__(self, tipo, x, y, ingrediente_cajon=None):
+        self.__tipo = tipo
+        self.__x = x
+        self.__y = y
+        self.__ingrediente_cajon = ingrediente_cajon
+        # Lista de ingredientes colocados encima de la estación
+        self.__objeto_encima = []
 
     @property
     def tipo(self):
-        return self._tipo
+        return self.__tipo
 
     @property
     def x(self):
-        return self._x
+        return self.__x
 
     @property
     def y(self):
-        return self._y
+        return self.__y
 
     @property
-    def ingrediente_dispensador(self):
-        return self._ingrediente_dispensador
+    def ingrediente_cajon(self):
+        return self.__ingrediente_cajon
 
     @property
     def objeto_encima(self):
-        return self._objeto_encima
+        return self.__objeto_encima
 
     @objeto_encima.setter
     def objeto_encima(self, nuevo_objeto):
-        self._objeto_encima = nuevo_objeto
+        self.__objeto_encima = nuevo_objeto
 
     def draw(self):
-        # Si hay algo encima de la estacion, lo dibujo segun el tipo que sea
-        if self._objeto_encima is not None:
-            # Si es una lista (por ejemplo lo que dejamos en tabla, batidora o sarten), dibujo cada cosa
-            if isinstance(self._objeto_encima, list):
-                for item in self._objeto_encima:
-                    if item.endswith("_cortado"):
-                        nombre = item[:-8]
-                        estado = "cortado"
-                    else:
-                        nombre = item
-                        estado = "entero"
-                    if nombre in DIB_INGREDIENTES and estado in DIB_INGREDIENTES[nombre]:
-                        u, v = DIB_INGREDIENTES[nombre][estado]
-                        pyxel.blt(self._x, self._y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
-            # Si no es una lista (un Ingrediente o Plato), uso su propio draw
-            else:
-                self._objeto_encima.draw(self._x, self._y)
-
+        # Dibuja cada ingrediente que haya encima de la estación
+        for item in self.__objeto_encima:
+            item.draw(self.__x, self.__y)
 
 class Chef:
     # Representa a cada uno de los dos jugadores que se mueven y cocinan
-    def __init__(self, x, y, numerochef=1, acciones=False, cocina=None, direccion="derecha"):
+    def __init__(self, x, y, numerochef=1, direccion="derecha"):
         # Guardamos posicion, numero de jugador (1 o 2), direccion hacia la que mira y lo que lleva en la mano
-        self._x = x
-        self._y = y
-        self._numerochef = numerochef
-        self._acciones = acciones
-        self._cocina = cocina
-        self._direccion = direccion
+        self.__x = x
+        self.__y = y
+        self.__numerochef = numerochef
+        self.__direccion = direccion
         # Guarda el Ingrediente o Plato que lleva cogido el chef (empieza con las manos vacias: None)
-        self._objeto_en_mano = None
+        self.__objeto_en_mano = None
 
     @property
     def x(self):
-        return self._x
+        return self.__x
 
     @property
     def y(self):
-        return self._y
+        return self.__y
 
     @property
     def direccion(self):
-        return self._direccion
+        return self.__direccion
 
     @property
-    def acciones(self):
-        return self._acciones
+    def objeto_en_mano(self):
+        return self.__objeto_en_mano
 
-    @acciones.setter
-    def acciones(self, acciones):
-        self._acciones = acciones
+    @objeto_en_mano.setter
+    def objeto_en_mano(self, objeto):
+        self.__objeto_en_mano = objeto
+
 
     def movimiento(self):
         # Controles para el Chef 1 (WASD para moverse)
-        if self._numerochef == 1:
-            if pyxel.btn(pyxel.KEY_A) and self._x >= 0:
-                self._x -= 2
-                self._direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_D) and self._x <= 176:
-                self._x += 2
-                self._direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_W) and self._y >= 48:
-                self._y -= 2
-                self._direccion= "arriba"
-            if pyxel.btn(pyxel.KEY_S) and self._y <= 80:
-                self._y += 2
-                self._direccion = "abajo"
+        if self.__numerochef == 1:
+            if pyxel.btn(pyxel.KEY_A) and self.__x >= MOV_IZQUERDA:
+                self.__x -= VELOCIDAD_CHEFS
+                self.__direccion = "izquierda"
+            if pyxel.btn(pyxel.KEY_D) and self.__x <= MOV_DERECHA:
+                self.__x += VELOCIDAD_CHEFS
+                self.__direccion = "derecha"
+            if pyxel.btn(pyxel.KEY_W) and self.__y >= MOV_ARRIBA_CHEF1:
+                self.__y -= VELOCIDAD_CHEFS
+                self.__direccion= "arriba"
+            if pyxel.btn(pyxel.KEY_S) and self.__y <= MOV_ABAJO_CHEF1:
+                self.__y += VELOCIDAD_CHEFS
+                self.__direccion = "abajo"
         # Controles para el Chef 2 (Flechas para moverse)
-        elif self._numerochef == 2:
-            if pyxel.btn(pyxel.KEY_LEFT) and self._x >= 0:
-                self._x -= 2
-                self._direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_RIGHT) and self._x <= 176:
-                self._x += 2
-                self._direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_UP) and self._y >= 112:
-                self._y -= 2
-                self._direccion = "arriba"
-            if pyxel.btn(pyxel.KEY_DOWN) and self._y <= 144:
-                self._y += 2
-                self._direccion = "abajo"
+        elif self.__numerochef == 2:
+            if pyxel.btn(pyxel.KEY_LEFT) and self.__x >= MOV_IZQUERDA:
+                self.__x -= VELOCIDAD_CHEFS
+                self.__direccion = "izquierda"
+            if pyxel.btn(pyxel.KEY_RIGHT) and self.__x <= MOV_DERECHA:
+                self.__x += VELOCIDAD_CHEFS
+                self.__direccion = "derecha"
+            if pyxel.btn(pyxel.KEY_UP) and self.__y >= MOV_ARRIBA_CHEF2:
+                self.__y -= VELOCIDAD_CHEFS
+                self.__direccion = "arriba"
+            if pyxel.btn(pyxel.KEY_DOWN) and self.__y <= MOV_ABAJO_CHEF2:
+                self.__y += VELOCIDAD_CHEFS
+                self.__direccion = "abajo"
 
     def draw(self):
         # Elegimos coordenadas segun el chef y hacia donde mira
-        if self._numerochef == 1:
-            if self._direccion == "izquierda":
+        if self.__numerochef == 1:
+            if self.__direccion == "izquierda":
                 u, v = (32, 112)
-            elif self._direccion == "derecha":
+            elif self.__direccion == "derecha":
                 u, v = (48, 112)
-            elif self._direccion == "arriba":
+            elif self.__direccion == "arriba":
                 u, v = (16, 112)
             else:
                 u, v = DIB_CHEF_1
         else:
-            if self._direccion == "izquierda":
+            if self.__direccion == "izquierda":
                 u, v = (32, 128)
-            elif self._direccion == "derecha":
+            elif self.__direccion == "derecha":
                 u, v = (48, 128)
-            elif self._direccion == "arriba":
+            elif self.__direccion == "arriba":
                 u, v = (16, 128)
             else:
                 u, v = DIB_CHEF_2
 
-        pyxel.blt(self._x, self._y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+        pyxel.blt(self.__x, self.__y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
-# Si el chef lleva un ingrediente o un plato en la mano, lo dibujamos encima
-        if self._objeto_en_mano is not None:
-            self._objeto_en_mano.draw(self._x, self._y - 10)
+        # Si el chef lleva un ingrediente o un plato en la mano, lo dibujamos encima
+        if self.__objeto_en_mano is not None:
+            self.__objeto_en_mano.draw(self.__x, self.__y - 10)
             #El menos 10 es para que no quede justo encima del chef el objeto
 
-    # Devuelvo lo que lleva en la mano el chef (o None si tiene las manos vacias)
-    @property
-    def objeto_en_mano(self):
-        return self._objeto_en_mano
-
-    # Guardo el nuevo objeto en la mano del chef
-    @objeto_en_mano.setter
-    def objeto_en_mano(self, objeto):
-        self._objeto_en_mano = objeto
-
-    # Calculo las coordenadas (x, y) de la casilla que tiene justo delante el chef
     def casilla_enfrente(self):
-        x_delante = self._x
-        # Empiezo desde la x actual del chef
-        y_delante = self._y
-        # Empiezo desde la y actual del chef
+        # calculo la casilla que tiene justo delante mirando hacia donde apunta
+        x_delante = self.__x
+        y_delante = self.__y
 
-        if self._direccion == "izquierda":
-            x_delante -= 16
-            # Miro una casilla a la izquierda
-        elif self._direccion == "derecha":
-            x_delante += 16
-            # Miro una casilla a la derecha
-        elif self._direccion == "arriba":
-            y_delante -= 16
-            # Miro una casilla hacia arriba
-        elif self._direccion == "abajo":
-            y_delante += 16
-            # Miro una casilla hacia abajo
+        # sumo o resto el tamano de una casilla segun hacia donde mire el chef
+        if self.__direccion == "izquierda":
+            x_delante -= TAMANO_CASILLA
+        elif self.__direccion == "derecha":
+            x_delante += TAMANO_CASILLA
+        elif self.__direccion == "arriba":
+            y_delante -= TAMANO_CASILLA
+        elif self.__direccion == "abajo":
+            y_delante += TAMANO_CASILLA
 
+        # devuelvo las coordenadas de esa casilla
         return x_delante, y_delante
-        # Devuelvo la casilla frontal
+
 class Pedido:
-    # Representa una comanda de un cliente con su receta, puntos, penalización y tiempo restante
+    # Representa un pedido de un cliente con su receta, puntos, penalización y tiempo restante
     def __init__(self, receta, puntos, tiempo_limite, penalizacion):
-        self._receta = receta
-        self._puntos = puntos
-        self._tiempo_restante = tiempo_limite
-        self._penalizacion = penalizacion
+        self.__receta = receta
+        self.__puntos = puntos
+        self.__tiempo_restante = tiempo_limite
+        self.__penalizacion = penalizacion
 
     @property
     def receta(self):
-        return self._receta
+        return self.__receta
 
     @property
     def puntos(self):
-        return self._puntos
+        return self.__puntos
 
     @property
     def tiempo_restante(self):
-        return self._tiempo_restante
+        return self.__tiempo_restante
 
     @property
     def penalizacion(self):
-        return self._penalizacion
+        return self.__penalizacion
 
     def descontar_tiempo(self):
         # Resta un fotograma al tiempo del pedido si aún queda tiempo
-        if self._tiempo_restante > 0:
-            self._tiempo_restante -= 1
+        if self.__tiempo_restante > 0:
+            self.__tiempo_restante -= 1
