@@ -9,7 +9,6 @@ class Ingrediente:
         # Crea el ingrediente con su nombre y el estado inicial
         self.__nombre = nombre
         self.__estado = estado
-        self.__cocinado = False
 
     @property
     def nombre(self):
@@ -150,37 +149,37 @@ class Chef:
         if self.__numerochef == 1:
             if pyxel.btn(pyxel.KEY_A):
                 self.__direccion = "izquierda"
-                if self.__x >= MOV_IZQUERDA:
+                if self.__x > MOV_IZQUERDA:
                     self.__x -= VELOCIDAD_CHEFS
             if pyxel.btn(pyxel.KEY_D):
                 self.__direccion = "derecha"
-                if self.__x <= MOV_DERECHA:
+                if self.__x < MOV_DERECHA:
                     self.__x += VELOCIDAD_CHEFS
             if pyxel.btn(pyxel.KEY_W):
                 self.__direccion = "arriba"
-                if self.__y >= MOV_ARRIBA_CHEF1:
+                if self.__y > MOV_ARRIBA_CHEF1:
                     self.__y -= VELOCIDAD_CHEFS
             if pyxel.btn(pyxel.KEY_S):
                 self.__direccion = "abajo"
-                if self.__y <= MOV_ABAJO_CHEF1:
+                if self.__y < MOV_ABAJO_CHEF1:
                     self.__y += VELOCIDAD_CHEFS
         # Controles para el Chef 2 (Flechas para moverse)
         elif self.__numerochef == 2:
             if pyxel.btn(pyxel.KEY_LEFT):
                 self.__direccion = "izquierda"
-                if self.__x >= MOV_IZQUERDA:
+                if self.__x > MOV_IZQUERDA:
                     self.__x -= VELOCIDAD_CHEFS
             if pyxel.btn(pyxel.KEY_RIGHT):
                 self.__direccion = "derecha"
-                if self.__x <= MOV_DERECHA:
+                if self.__x < MOV_DERECHA:
                     self.__x += VELOCIDAD_CHEFS
             if pyxel.btn(pyxel.KEY_UP):
                 self.__direccion = "arriba"
-                if self.__y >= MOV_ARRIBA_CHEF2:
+                if self.__y > MOV_ARRIBA_CHEF2:
                     self.__y -= VELOCIDAD_CHEFS
             if pyxel.btn(pyxel.KEY_DOWN):
                 self.__direccion = "abajo"
-                if self.__y <= MOV_ABAJO_CHEF2:
+                if self.__y < MOV_ABAJO_CHEF2:
                     self.__y += VELOCIDAD_CHEFS
 
 
