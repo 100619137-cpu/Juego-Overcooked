@@ -285,47 +285,27 @@ class Cocina:
                 # Aquí lo mismo pero en vez de mesa que sea para la pared. Pero dentro de esa fila, dibujamos las casillas de paso
                 elif fila == 4:
                     pyxel.blt(x, y, 0, DIB_PARED[0], DIB_PARED[1], TAMANO_CASILLA, TAMANO_CASILLA)
-
-        for x in (16, 48, 112, 160):
-            pyxel.blt(x, 96, 0, DIB_PASO[0], DIB_PASO[1], TAMANO_CASILLA, TAMANO_CASILLA)
-
-        # Cajones e ingredientes de arriba (fila 0 -> y = 32)
-        pyxel.blt(0, 32, 0, DIB_CAJONES["cebolla"][0], DIB_CAJONES["cebolla"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(0, 32, 0, DIB_INGREDIENTES["cebolla"]["entero"][0], DIB_INGREDIENTES["cebolla"]["entero"][1],
-                  TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        pyxel.blt(16, 32, 0, DIB_CAJONES["huevo"][0], DIB_CAJONES["huevo"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(16, 32, 0, DIB_INGREDIENTES["huevo"]["entero"][0], DIB_INGREDIENTES["huevo"]["entero"][1],
-                  TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        pyxel.blt(32, 32, 0, DIB_CAJONES["chorizo"][0], DIB_CAJONES["chorizo"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(32, 32, 0, DIB_INGREDIENTES["chorizo"]["entero"][0], DIB_INGREDIENTES["chorizo"]["entero"][1],
-                  TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        # Cajones e ingredientes de abajo (fila 8 -> y = 160)
-        pyxel.blt(0, 160, 0, DIB_CAJONES["tomate"][0], DIB_CAJONES["tomate"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(0, 160, 0, DIB_INGREDIENTES["tomate"]["entero"][0], DIB_INGREDIENTES["tomate"]["entero"][1],
-                  TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        pyxel.blt(16, 160, 0, DIB_CAJONES["patata"][0], DIB_CAJONES["patata"][1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(16, 160, 0, DIB_INGREDIENTES["patata"]["entero"][0], DIB_INGREDIENTES["patata"]["entero"][1],
-                  TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        # Fila 0 (y = 32): tabla, batidora, entrega
-        pyxel.blt(64, 32, 0, DIB_TABLA[0], DIB_TABLA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(96, 32, 0, DIB_BATIDORA[0], DIB_BATIDORA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(176, 32, 0, DIB_ENTREGA[0], DIB_ENTREGA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        # Fila 4 (y = 96): cubo de basura
-        pyxel.blt(80, 96, 0, DIB_BASURA[0], DIB_BASURA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        # Fila 8 (y = 160): tabla, sartén, pila de platos
-        pyxel.blt(64, 160, 0, DIB_TABLA[0], DIB_TABLA[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(112, 160, 0, DIB_SARTEN[0], DIB_SARTEN[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-        pyxel.blt(144, 160, 0, DIB_PLATOS[0], DIB_PLATOS[1], TAMANO_CASILLA, TAMANO_CASILLA, 0)
-
-        # Si alguna estación tiene ingredientes encima, los dibuja
+        sprites_estaciones = {
+            "tabla": DIB_TABLA,
+            "batidora": DIB_BATIDORA,
+            "entrega": DIB_ENTREGA,
+            "basura": DIB_BASURA,
+            "sarten": DIB_SARTEN,
+            "platos": DIB_PLATOS,
+        }
+        #aqui se hace un for loop donde detecta donde esta cada estacion o mesa, y dibuja el elemento encima de las casillas hechas antes
         for estacion in self.__estaciones:
+            if estacion.tipo == "paso":
+                pyxel.blt(estacion.x, estacion.y, 0, DIB_PASO[0], DIB_PASO[1], TAMANO_CASILLA, TAMANO_CASILLA)
+            elif estacion.tipo == "cajon":
+                u, v = DIB_CAJONES[estacion.ingrediente_cajon]
+                ui, vi = DIB_INGREDIENTES[estacion.ingrediente_cajon]["entero"]
+                pyxel.blt(estacion.x, estacion.y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+                pyxel.blt(estacion.x, estacion.y, 0, ui, vi, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+            elif estacion.tipo in sprites_estaciones:
+                u, v = sprites_estaciones[estacion.tipo]
+                pyxel.blt(estacion.x, estacion.y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
+
             estacion.draw()
 
         # Dibujamos a los dos chefs por encima de todo
