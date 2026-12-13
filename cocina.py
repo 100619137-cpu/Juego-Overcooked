@@ -3,8 +3,8 @@ import random
 
 from constantes import (MAPA_ESTACIONES, ALTO_TABLERO, FPS, DURACION_SERVICIO, POS_INICIAL_CHEF_1, POS_INICIAL_CHEF_2,
                         DIB_SUELO, DIB_SARTEN, DIB_BASURA, DIB_PLATOS, DIB_BATIDORA, DIB_TABLA, DIB_ENTREGA, DIB_PASO,
-                        TAMANO_CASILLA, filas, columnas, DIB_INGREDIENTES, DIB_ENCIMERA, DIB_PARED, DIB_PLATOS_TERMINADOS,
-                        DIB_CAJONES, RECETAS, MAX_FALLOS, MAX_PEDIDOS_MISMOTIEMPO, PEDIDOS_NIVEL_INICIAL, ANCHO_PANTALLA)
+                        TAMANO_CASILLA, filas, columnas, DIB_INGREDIENTES, DIB_ENCIMERA, DIB_PARED,
+                        DIB_CAJONES, DIB_PLATOS_TERMINADOS, RECETAS, MAX_FALLOS, MAX_PEDIDOS_MISMOTIEMPO, PEDIDOS_NIVEL_INICIAL, ANCHO_PANTALLA)
 
 from entidades import Chef, Estacion, Ingrediente, Plato, Pedido
 
@@ -100,118 +100,117 @@ class Cocina:
             self.accion_chef(self.__chef1)
         if pyxel.btnp(pyxel.KEY_RSHIFT):
             self.accion_chef(self.__chef2)
+
+    def buscar_receta_terminada(self, plato, tipo_aparato):
+        # Preparo la lista de lo que lleva el plato ahora mismo
+        estado_plato = []
+        for ing in plato.ingredientes:
+            if ing.estado == "cortado":
+                estado_plato.append(f"{ing.nombre}_cortado")
+            else:
+                estado_plato.append(ing.nombre)
+
+        # Miro si coincide con alguna receta del aparato actual
+        for nombre_receta, datos_receta in RECETAS.items():
+            if datos_receta[1] == tipo_aparato:
+                ingredientes_receta = datos_receta[0]
+                if len(estado_plato) == len(ingredientes_receta):
+                    coinciden = True
+                    for item in ingredientes_receta:
+                        if item not in estado_plato:
+                            coinciden = False
+                    if coinciden:
+                        return nombre_receta
+
+        return None
+
+    def usar_mueble_cocina(self, chef, estacion):
+        objeto = chef.objeto_en_mano
+        tiene_plato = objeto is not None
+
+        # Si lleva un plato y hay ingredientes en el mueble, los paso al plato
+        if tiene_plato and len(estacion.objeto_encima) > 0:
+            for ing in estacion.objeto_encima:
+                objeto.anadir_ingrediente(ing)
+            estacion.objeto_encima = []
+
+            if estacion.tipo in ("batidora", "sarten"):
+                receta = self.buscar_receta_terminada(objeto, estacion.tipo)
+                if receta is not None:
+                    objeto.receta_terminada = receta
+
+        # Si lleva un plato con ingredientes y el mueble está libre, los dejo ahí
+        elif tiene_plato and len(objeto.ingredientes) > 0 and len(estacion.objeto_encima) == 0:
+            lista_objetos = list(objeto.ingredientes)
+            for ing in lista_objetos:
+                if estacion.tipo == "tabla" and "cortado" in DIB_INGREDIENTES[ing.nombre]:
+                    ing.estado = "cortado"
+            estacion.objeto_encima = lista_objetos
+            objeto.vaciar()
+
+        # Si tiene las manos vacías y el mueble tiene ingredientes, los corto si es tabla
+        elif not tiene_plato and len(estacion.objeto_encima) > 0:
+            if estacion.tipo == "tabla":
+                for ing in estacion.objeto_encima:
+                    if "cortado" in DIB_INGREDIENTES[ing.nombre]:
+                        ing.estado = "cortado"
+
     def accion_chef(self, chef):
         # Busco la casilla que tiene justo enfrente el chef
         x_frente, y_frente = chef.casilla_enfrente()
 
         # Miro todas las estaciones para ver cuál pilla delante
         for estacion in self.__estaciones:
-            # Compruebo la distancia entre la estación y la casilla de delante
             dif_x = estacion.x - x_frente
             dif_y = estacion.y - y_frente
             if -10 < dif_x < 10 and -10 < dif_y < 10:
+                objeto = chef.objeto_en_mano
+                tiene_plato = objeto is not None
 
-                # Si está mirando a la basura y lleva algo en la mano, vacío el plato o tiro el ingrediente
-                if estacion.tipo == "basura" and chef.objeto_en_mano is not None:
-                    if isinstance(chef.objeto_en_mano, Plato):
-                        chef.objeto_en_mano.vaciar()
-                    else:
-                        chef.objeto_en_mano = None
+                # Basura: vacía el plato si lleva uno
+                if estacion.tipo == "basura" and tiene_plato:
+                    objeto.vaciar()
 
-                # Si está en un cajón y lleva un plato, miro que tenga ingrediente y lo meto en el plato
-                elif estacion.tipo == "cajon" and isinstance(chef.objeto_en_mano, Plato):
+                # Cajón: mete un ingrediente entero si lleva un plato
+                elif estacion.tipo == "cajon" and tiene_plato:
                     if estacion.ingrediente_cajon is not None:
                         ingrediente_nuevo = Ingrediente(estacion.ingrediente_cajon, "entero")
-                        chef.objeto_en_mano.anadir_ingrediente(ingrediente_nuevo)
+                        objeto.anadir_ingrediente(ingrediente_nuevo)
 
-                # Si está en la pila de platos y tiene las manos vacías, le doy un plato nuevo
-                elif estacion.tipo == "platos" and chef.objeto_en_mano is None:
+                # Platos: da un plato nuevo si tiene las manos vacías
+                elif estacion.tipo == "platos" and not tiene_plato:
                     chef.objeto_en_mano = Plato()
 
-                # Si está en la entrega y lleva un plato, reviso si coincide con algún pedido activo
-                elif estacion.tipo == "entrega" and isinstance(chef.objeto_en_mano, Plato):
-                    plato = chef.objeto_en_mano
+                # Entrega: comprueba si el plato coincide con algún pedido activo
+                elif estacion.tipo == "entrega" and tiene_plato:
                     entregado_ok = False
-
-                    # Recorro los pedidos pendientes a ver si alguno pide esta receta ya terminada
                     for pedido in self.__pedidos:
-                        if (not entregado_ok and plato.receta_terminada is not None
-                            and pedido.receta == plato.receta_terminada):
+                        if (
+                                not entregado_ok
+                                and objeto.receta_terminada is not None
+                                and pedido.receta == objeto.receta_terminada
+                        ):
                             self.__puntuacion += pedido.puntos
                             self.__pedidos.remove(pedido)
                             entregado_ok = True
 
-                    # Si no servía para ningún pedido, cuento fallo
                     if not entregado_ok:
                         self.__fallos += 1
 
-                    # Quito el plato de la mano del chef tras entregarlo
                     chef.objeto_en_mano = None
 
-                # Si es mesa o paso, apoya o recoge el plato entero sin vaciarlo ni borrar la receta
+                # Mesa o paso: deja o recoge el plato
                 elif estacion.tipo in ("mesa", "paso"):
-                    if isinstance(chef.objeto_en_mano, Plato):
-                        if len(estacion.objeto_encima) == 0:
-                            estacion.objeto_encima = [chef.objeto_en_mano]
-                            chef.objeto_en_mano = None
-                    elif chef.objeto_en_mano is None:
-                        if len(estacion.objeto_encima) > 0:
-                            chef.objeto_en_mano = estacion.objeto_encima[0]
-                            estacion.objeto_encima = []
-
-                # Resto de muebles donde puede haber ingredientes en lista
-                elif estacion.tipo in ("tabla", "batidora", "sarten"):
-                    # Si lleva un plato y hay ingredientes en el mueble, los paso al plato
-                    if isinstance(chef.objeto_en_mano, Plato) and len(estacion.objeto_encima) > 0:
-                        for ing in estacion.objeto_encima:
-                            chef.objeto_en_mano.anadir_ingrediente(ing)
+                    if tiene_plato and len(estacion.objeto_encima) == 0:
+                        estacion.objeto_encima = [objeto]
+                        chef.objeto_en_mano = None
+                    elif not tiene_plato and len(estacion.objeto_encima) > 0:
+                        chef.objeto_en_mano = estacion.objeto_encima[0]
                         estacion.objeto_encima = []
 
-                        # Si saca de batidora o sartén, reviso si los ingredientes coinciden con alguna receta
-                        if estacion.tipo in ("batidora", "sarten"):
-                            estado_plato = []
-                            for ing in chef.objeto_en_mano.ingredientes:
-                                if ing.estado == "cortado":
-                                    estado_plato.append(f"{ing.nombre}_cortado")
-                                else:
-                                    estado_plato.append(ing.nombre)
-
-                            for nombre_receta, datos_receta in RECETAS.items():
-                                if datos_receta[1] == estacion.tipo:
-                                    ingredientes_receta = datos_receta[0]
-                                    if len(estado_plato) == len(ingredientes_receta):
-                                        coinciden = True
-                                        for i in ingredientes_receta:
-                                            if i not in estado_plato:
-                                                coinciden = False
-                                        if coinciden:
-                                            chef.objeto_en_mano.receta_terminada = nombre_receta
-
-                    # Deja los ingredientes del plato en la estación si está libre y marca cortado o cocinado
-                    elif isinstance(chef.objeto_en_mano, Plato):
-                        if len(chef.objeto_en_mano.ingredientes) > 0:
-                            if len(estacion.objeto_encima) == 0:
-                                lista_objetos = list(chef.objeto_en_mano.ingredientes)
-                                for ing in lista_objetos:
-                                    if estacion.tipo == "tabla" and "cortado" in DIB_INGREDIENTES[ing.nombre]:
-                                        ing.estado = "cortado"
-
-
-                                estacion.objeto_encima = lista_objetos
-                                chef.objeto_en_mano.vaciar()
-
-                    # Si lleva un Ingrediente en la mano y el mueble está libre, lo deja ahí
-                    elif isinstance(chef.objeto_en_mano, Ingrediente) and len(estacion.objeto_encima) == 0:
-                        ing = chef.objeto_en_mano
-                        if estacion.tipo == "tabla" and "cortado" in DIB_INGREDIENTES[ing.nombre]:
-                            ing.estado = "cortado"
-
-                        estacion.objeto_encima = [ing]
-                        chef.objeto_en_mano = None
-
-                    # Si tiene las manos vacías y el mueble tiene ingredientes, coge el primero
-                    elif chef.objeto_en_mano is None and len(estacion.objeto_encima) > 0:
-                        chef.objeto_en_mano = estacion.objeto_encima.pop(0)
+                # Tabla, batidora o sartén
+                elif estacion.tipo in ("tabla", "batidora", "sarten"):
+                    self.usar_mueble_cocina(chef, estacion)
 
     def actualizar_pedidos(self):
         # Sumo 1 frame al contador de pedidos
@@ -223,9 +222,8 @@ class Cocina:
 
         # Miro si toca sacar pedido nuevo y si hay hueco
         toca_primero = self.__pedidos_creados == 0 and self.__contador_pedidos == 3 * FPS
-        toca_siguiente = (self.__pedidos_creados > 0
-                and self.__pedidos_creados < total_pedidos
-                and self.__contador_pedidos >= self.__pedidos_creados * intervalo)
+        toca_siguiente = (0 < self.__pedidos_creados < total_pedidos
+                          and self.__contador_pedidos >= self.__pedidos_creados * intervalo)
 
         if (toca_primero or toca_siguiente) and len(self.__pedidos) < MAX_PEDIDOS_MISMOTIEMPO:
             receta = random.choice(list(RECETAS.keys()))
@@ -264,8 +262,8 @@ class Cocina:
 
         # Pintamos la franja azul oscura de arriba y las dos líneas separadoras
         pyxel.rect(0, 0, ANCHO_PANTALLA, ALTO_TABLERO, 1)
-        pyxel.line(64, 0, 64, ALTO_TABLERO - 1, 7)
-        pyxel.line(128, 0, 128, ALTO_TABLERO - 1, 7)
+        pyxel.line(64, 0, 64, 12, 7)
+        pyxel.line(128, 0, 128, 12, 7)
 
         # Escribimos errores, puntuación y reloj
         pyxel.text(16, 5, f"ERR:{self.__fallos}/3", 8)
@@ -350,28 +348,44 @@ class Cocina:
             pyxel.text(46, 100, "PULSA ESPACIO PARA SEGUIR", 7)
 
     def dibujar_pedidos(self):
-        # Posición inicial y tamaño compacto en la franja superior
+        # Posición inicial y tamaño fijo de las cajitas de pedidos
         x_base = 3
-        y_base = 15
-        alto = 13
+        y_base = 14
+        alto = 17
+        ancho = 60
         espacio = 2
         x_actual = x_base
 
-        # Recorremos los pedidos activos y los colocamos uno al lado del otro
+        # Recorro los pedidos activos y los dibujo uno al lado del otro
         for pedido in self.__pedidos:
-            segundos = max(0, pedido.tiempo_restante // FPS)
-            nombre = str(pedido.receta).replace("_", " ")
-            texto = f"{nombre} {segundos}s"
+            # Calculo los segundos restantes sin bajar de 0
+            segundos = pedido.tiempo_restante // FPS
+            if segundos < 0:
+                segundos = 0
 
-            # Cada carácter en pyxel.text mide 4 píxeles de ancho + márgenes laterales
-            ancho = max(44, len(texto) * 4 + 6)
-
-            # Fondo y borde ajustados al tamaño del texto
+            # Caja del pedido
             pyxel.rect(x_actual, y_base, ancho, alto, 1)
             pyxel.rectb(x_actual, y_base, ancho, alto, 7)
 
-            # Pintamos el texto dentro del recuadro
-            pyxel.text(x_actual + 3, y_base + 4, texto, 7)
+            # Icono del plato terminado
+            if pedido.receta in DIB_PLATOS_TERMINADOS:
+                u, v = DIB_PLATOS_TERMINADOS[pedido.receta]
+                pyxel.blt(x_actual + 2, y_base + 1, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
-            # Avanzamos la X para el siguiente pedido en horizontal
+            # Segundos restantes arriba a la derecha del icono
+            pyxel.text(x_actual + 20, y_base + 2, f"{segundos}s", 7)
+
+            # Siglas de ingredientes según la receta
+            texto_ing = ""
+            if pedido.receta == "gazpacho":
+                texto_ing = "T+C"
+            elif pedido.receta == "tortilla":
+                texto_ing = "P+C+H"
+            elif pedido.receta == "huevos_rotos":
+                texto_ing = "P+H+Ch"
+
+            # Dibujo las siglas debajo del tiempo
+            pyxel.text(x_actual + 20, y_base + 9, texto_ing, 7)
+
+            # Avanzo en X para el siguiente pedido
             x_actual += ancho + espacio

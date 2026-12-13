@@ -71,6 +71,7 @@ RECETAS = {"gazpacho": (["tomate_cortado", "cebolla_cortado"], "batidora", 10, 4
     "huevos_rotos": (["patata_cortado", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6),}
 
 #Mapa de las estaciones
+
 MAPA_ESTACIONES = [
     ("cajon", 0, 32, "cebolla"),
     ("cajon", 16, 32, "huevo"),
@@ -101,6 +102,7 @@ MAPA_ESTACIONES = [
     ("mesa", 128, 160, None),
     ("mesa", 160, 160, None),
     ("mesa", 176, 160, None)]
+
 #Posición inicial de los chefs
 
 POS_INICIAL_CHEF_1=(5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 2 * TAMANO_CASILLA)
@@ -111,6 +113,7 @@ POS_INICIAL_CHEF_2 = (5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 6 * TAMANO_CASILLA)
 VELOCIDAD_CHEFS=2
 
 #Restricciones de movimiento
+
 MOV_IZQUERDA=0
 MOV_DERECHA=176
 MOV_ARRIBA_CHEF1=48
@@ -119,6 +122,7 @@ MOV_ABAJO_CHEF1=80
 MOV_ABAJO_CHEF2=144
 
 #Número de filas y de columnas
+
 filas =ALTO_COCINA//TAMANO_CASILLA
 columnas= ANCHO_PANTALLA//TAMANO_CASILLA
 
