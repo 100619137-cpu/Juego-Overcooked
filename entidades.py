@@ -4,9 +4,9 @@ from constantes import TAMANO_CASILLA, DIB_INGREDIENTES, DIB_CHEF_1, DIB_CHEF_2,
 
 
 class Ingrediente:
-    # Representa un alimento con su nombre y su estado actual
+    """Representa un alimento con su nombre y su estado actual"""
     def __init__(self, nombre, estado="entero"):
-        # Crea el ingrediente con su nombre y el estado inicial
+        """Crea el ingrediente con su nombre y el estado inicial"""
         self.__nombre = nombre
         self.__estado = estado
 
@@ -20,13 +20,13 @@ class Ingrediente:
 
     @estado.setter
     def estado(self, nuevo_estado):
-        # Cambia el estado al cortar o cocinar el ingrediente
+        """Cambia el estado al cortar o cocinar el ingrediente"""
         self.__estado = nuevo_estado
 
 
 
     def draw(self, x, y):
-        # Dibuja el ingrediente en la posición indicada según su estado
+        """Dibuja el ingrediente en la posición indicada según su estado"""
         if self.__estado in DIB_INGREDIENTES[self.__nombre]:
             u, v = DIB_INGREDIENTES[self.__nombre][self.__estado]
             pyxel.blt(x, y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
@@ -36,7 +36,7 @@ class Plato:
     """Representa un plato donde se guardan ingredientes o una receta terminada.
     No se puede coger nada si no tienes un plato"""
     def __init__(self):
-        # Empieza vacío y sin ninguna receta terminada
+        """Empieza vacío y sin ninguna receta terminada"""
         self.__ingredientes = []
         self.__receta_terminada = None
 
@@ -165,7 +165,7 @@ class Chef:
                 self.__direccion = "abajo"
                 if self.__y < MOV_ABAJO_CHEF1:
                     self.__y += VELOCIDAD_CHEFS
-        #Controles para el Chef 2 (Flechas para moverse)
+            """Controles para el Chef 2 (Flechas para moverse)"""
         elif self.__numerochef == 2:
             if pyxel.btn(pyxel.KEY_LEFT):
                 self.__direccion = "izquierda"
