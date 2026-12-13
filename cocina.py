@@ -10,7 +10,7 @@ from entidades import Chef, Estacion, Ingrediente, Plato, Pedido
 
 class Cocina:
     # Esta clase controla toda la partida: el tablero, el reloj, los puntos, los fallos y a los dos cocineros
-    def __init__(self, nivel = 1, puntuacion = 0):
+    def __init__(self, nivel = 1, puntuacion = 0, fallos = 0):
 
         # saco cada estacion de la lista de constantes para no repetir Estacion(...) a mano
         lista_estaciones = []
@@ -32,7 +32,7 @@ class Cocina:
         self.__pedidos = []
         # Contador de puntos ganados y de platos fallados (si llega a 3 fallos se pierde)
         self.__puntuacion = puntuacion
-        self.__fallos = 0
+        self.__fallos = fallos
         self.__game_over = False
         # Contador de fotogramas para saber cuándo toca sacar pedidos y el nivel en el que estamos y los pedidos
         self.__contador_pedidos = 0
@@ -193,23 +193,19 @@ class Cocina:
                             if len(estacion.objeto_encima) == 0:
                                 lista_objetos = list(chef.objeto_en_mano.ingredientes)
                                 for ing in lista_objetos:
-                                    if estacion.tipo == "tabla":
-                                        if ing.nombre in ("tomate", "patata", "cebolla", "chorizo"):
-                                            ing.estado = "cortado"
-                                    if estacion.tipo in ("batidora", "sarten"):
-                                        ing.cocinado = True
+                                    if estacion.tipo == "tabla" and "cortado" in DIB_INGREDIENTES[ing.nombre]:
+                                        ing.estado = "cortado"
+
+
                                 estacion.objeto_encima = lista_objetos
                                 chef.objeto_en_mano.vaciar()
 
                     # Si lleva un Ingrediente en la mano y el mueble está libre, lo deja ahí
                     elif isinstance(chef.objeto_en_mano, Ingrediente) and len(estacion.objeto_encima) == 0:
                         ing = chef.objeto_en_mano
-                        if estacion.tipo == "tabla" and ing.nombre in ("tomate", "patata", "cebolla", "chorizo"):
+                        if estacion.tipo == "tabla" and "cortado" in DIB_INGREDIENTES[ing.nombre]:
                             ing.estado = "cortado"
-                        elif estacion.tipo == "batidora":
-                            ing.estado = "batido"
-                        elif estacion.tipo == "sarten":
-                            ing.estado = "cocinado"
+
                         estacion.objeto_encima = [ing]
                         chef.objeto_en_mano = None
 

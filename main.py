@@ -15,7 +15,7 @@ class App:
         #si el tiempo llega a 0 pero no se han cometido todos los fallos, si le das al boton del espacio, se reinicia la partida pero contando los puntos de antes y con un pedido mas
         if self.cocina.juego_terminado:
             if pyxel.btnp(pyxel.KEY_SPACE):
-                self.cocina = Cocina(self.cocina.nivel +1,self.cocina.puntuacion)
+                self.cocina = Cocina(self.cocina.nivel +1,self.cocina.puntuacion,self.cocina.fallos)
         #si el juego termina por fallos, se reinicia de 0 el juego si pulsas la r
         elif self.cocina.game_over:
             if pyxel.btnp(pyxel.KEY_R):

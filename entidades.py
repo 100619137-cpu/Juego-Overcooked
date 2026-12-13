@@ -24,14 +24,7 @@ class Ingrediente:
         # Cambia el estado al cortar o cocinar el ingrediente
         self.__estado = nuevo_estado
 
-    @property
-    def cocinado(self):
-        return self.__cocinado
 
-    @cocinado.setter
-    def cocinado(self, valor):
-        # Marca si ya pasó por batidora o sartén sin borrar si estaba cortado
-        self.__cocinado = valor
 
     def draw(self, x, y):
         # Dibuja el ingrediente en la posición indicada según su estado
@@ -152,36 +145,45 @@ class Chef:
     def objeto_en_mano(self, objeto):
         self.__objeto_en_mano = objeto
 
-
     def movimiento(self):
-        # Controles para el Chef 1 (WASD para moverse)
+        # Controles para el Chef 1 (WASD para moverse). Primero gira, y luego mira donde esta para ver si se puede mover o no, porque sino para girar en los bordes hay que hacer maniobras
         if self.__numerochef == 1:
-            if pyxel.btn(pyxel.KEY_A) and self.__x >= MOV_IZQUERDA:
-                self.__x -= VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_A):
                 self.__direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_D) and self.__x <= MOV_DERECHA:
-                self.__x += VELOCIDAD_CHEFS
+                if self.__x >= MOV_IZQUERDA:
+                    self.__x -= VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_D):
                 self.__direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_W) and self.__y >= MOV_ARRIBA_CHEF1:
-                self.__y -= VELOCIDAD_CHEFS
-                self.__direccion= "arriba"
-            if pyxel.btn(pyxel.KEY_S) and self.__y <= MOV_ABAJO_CHEF1:
-                self.__y += VELOCIDAD_CHEFS
+                if self.__x <= MOV_DERECHA:
+                    self.__x += VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_W):
+                self.__direccion = "arriba"
+                if self.__y >= MOV_ARRIBA_CHEF1:
+                    self.__y -= VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_S):
                 self.__direccion = "abajo"
+                if self.__y <= MOV_ABAJO_CHEF1:
+                    self.__y += VELOCIDAD_CHEFS
         # Controles para el Chef 2 (Flechas para moverse)
         elif self.__numerochef == 2:
-            if pyxel.btn(pyxel.KEY_LEFT) and self.__x >= MOV_IZQUERDA:
-                self.__x -= VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_LEFT):
                 self.__direccion = "izquierda"
-            if pyxel.btn(pyxel.KEY_RIGHT) and self.__x <= MOV_DERECHA:
-                self.__x += VELOCIDAD_CHEFS
+                if self.__x >= MOV_IZQUERDA:
+                    self.__x -= VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_RIGHT):
                 self.__direccion = "derecha"
-            if pyxel.btn(pyxel.KEY_UP) and self.__y >= MOV_ARRIBA_CHEF2:
-                self.__y -= VELOCIDAD_CHEFS
+                if self.__x <= MOV_DERECHA:
+                    self.__x += VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_UP):
                 self.__direccion = "arriba"
-            if pyxel.btn(pyxel.KEY_DOWN) and self.__y <= MOV_ABAJO_CHEF2:
-                self.__y += VELOCIDAD_CHEFS
+                if self.__y >= MOV_ARRIBA_CHEF2:
+                    self.__y -= VELOCIDAD_CHEFS
+            if pyxel.btn(pyxel.KEY_DOWN):
                 self.__direccion = "abajo"
+                if self.__y <= MOV_ABAJO_CHEF2:
+                    self.__y += VELOCIDAD_CHEFS
+
+
 
     def draw(self):
         # Elegimos coordenadas segun el chef y hacia donde mira
