@@ -16,7 +16,7 @@ class Juego:
         if self.cocina.juego_terminado:
             if pyxel.btnp(pyxel.KEY_SPACE):
                 self.cocina = Cocina(self.cocina.nivel +1,self.cocina.puntuacion,self.cocina.fallos)
-            """#si el juego termina por fallos, se reinicia de 0 el juego si pulsas la r"""
+            """si el juego termina por fallos, se reinicia de 0 el juego si pulsas la r"""
         elif self.cocina.game_over:
             if pyxel.btnp(pyxel.KEY_R):
                 self.cocina = Cocina()

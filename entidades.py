@@ -2,10 +2,8 @@ import pyxel
 from constantes import TAMANO_CASILLA, DIB_INGREDIENTES, DIB_CHEF_1, DIB_CHEF_2, DIB_PLATO_VACIO, DIB_PLATOS_TERMINADOS, \
     MOV_IZQUERDA, MOV_DERECHA, MOV_ARRIBA_CHEF1, MOV_ABAJO_CHEF1, MOV_ARRIBA_CHEF2, MOV_ABAJO_CHEF2, VELOCIDAD_CHEFS
 
-
-"""representa un alimento con su nombre y su estado actual"""
 class Ingrediente:
-
+    """representa un alimento con su nombre y su estado actual"""
     def __init__(self, nombre, estado="entero"):
         """crea el ingrediente con su nombre y el estado inicial"""
         self.__nombre = nombre
@@ -113,8 +111,8 @@ class Estacion:
         for item in self.__objeto_encima:
             item.draw(self.__x, self.__y)
 
-    """representa a cada uno de los dos jugadores que se mueven y cocinan"""
 class Chef:
+    """representa a cada uno de los dos jugadores que se mueven y cocinan"""
     def __init__(self, x, y, numerochef=1, direccion="derecha"):
 
         """guarda posicion, numero de jugador, direccion y lo que lleva en la mano"""
@@ -183,9 +181,8 @@ class Chef:
                 if self.__y < MOV_ABAJO_CHEF2:
                     self.__y += VELOCIDAD_CHEFS
 
-
-    """ponemos las coordenadas de los dibujos segun el chef y hacia donde mire"""
     def draw(self):
+        """ponemos las coordenadas de los dibujos segun el chef y hacia donde mire"""
         if self.__numerochef == 1:
             if self.__direccion == "izquierda":
                 u, v = (32, 112)
@@ -231,7 +228,6 @@ class Chef:
         return x_delante, y_delante
 
 class Pedido:
-
     """representa un pedido de un cliente con su receta, puntos, penalizacion y tiempo restante"""
     def __init__(self, receta, puntos, tiempo_limite, penalizacion):
         self.__receta = receta
