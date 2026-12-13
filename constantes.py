@@ -1,7 +1,7 @@
-#Aqui se encuentran todas las constantes que tiene el juego, tanto dimensiones, como tiempos,
-#puntuaciones, recetas y el mapa de la cocina
+"""Aqui se encuentran todas las constantes que tiene el juego, tanto dimensiones, como tiempos,
+puntuaciones, recetas y el mapa de la cocina"""
 
-#DIMENSIONES DE LA PANTALLA Y ESCALA
+"""dimensiones de la pantalla y la escala"""
 
 ANCHO_PANTALLA=192
 ALTO_TABLERO=32
@@ -10,7 +10,7 @@ ALTO_TOTAL=ALTO_TABLERO+ALTO_COCINA
 TAMANO_CASILLA=16
 ESCALA=4
 
-#TIEMPOS, PUNTUACIÓN Y LÍMITES
+"""Tiempos puntuacion y limites """
 
 FPS=30
 DURACION_SERVICIO=180
@@ -19,7 +19,7 @@ MAX_PEDIDOS_MISMOTIEMPO=3
 TIEMPO_PEDIDO_PRIMERO=3
 PEDIDOS_NIVEL_INICIAL=4
 
-#COORDENADAS DE LOS DIBUJOS EN EL ARCHIVO PYXRES
+"""coordenadas de los dibujos dentro del archivo pyxres"""
 
 DIB_SARTEN=(16, 32)
 DIB_BASURA=(32, 32)
@@ -35,7 +35,7 @@ DIB_PARED=(32, 96)
 DIB_CHEF_1=(0, 112)
 DIB_CHEF_2=(0, 128)
 
-#COORDENADAS DE LOS INGREDIENTES
+"""coordenadas dentro del archivo pyxres de los ingredientes"""
 
 DIB_INGREDIENTES = {
     "tomate": {"entero": (0, 0), "cortado": (0, 16)},
@@ -44,14 +44,14 @@ DIB_INGREDIENTES = {
     "chorizo": {"entero": (48, 0), "cortado": (48, 16)},
     "huevo": {"entero": (0, 32)}}
 
-#COORDENADAS PLATOS TERMINADOS
+"""coordenadas de los dibujos de los platos terminados en pyxres"""
 
 DIB_PLATOS_TERMINADOS = {
     "gazpacho": (16, 48),
     "tortilla": (32, 48),
     "huevos_rotos": (48, 48)}
 
-#COORDENADAS DE LOS CAJONES
+"""coordenadas de los dibujos de los cajones"""
 
 DIB_CAJONES = {
     "chorizo": (0, 64),
@@ -60,17 +60,17 @@ DIB_CAJONES = {
     "cebolla": (48, 64),
     "huevo": (0, 80)}
 
-#Agrupamos estos en diccionarios para que vincular directamente el nombre
-#de texto de cada elemento con su sprite "dibujo".
+"""Agrupamos estos en diccionarios para que vincular directamente el nombre
+de cada elemento con su sprite "dibujo"."""
 
 
-#Recetas: Nombre, ingredientes, elemento, puntuación, tiempo, penalización
+"""Recetas: Nombre, ingredientes, elemento, puntuación, tiempo, penalización"""
 
 RECETAS = {"gazpacho": (["tomate_cortado", "cebolla_cortado"], "batidora", 10, 48, 5),
     "tortilla": (["patata_cortado", "cebolla_cortado", "huevo"], "sarten", 12, 60, 6),
     "huevos_rotos": (["patata_cortado", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6),}
 
-#Mapa de las estaciones
+"""Mapa de las estaciones"""
 
 MAPA_ESTACIONES = [
     ("cajon", 0, 32, "cebolla"),
@@ -103,16 +103,16 @@ MAPA_ESTACIONES = [
     ("mesa", 160, 160, None),
     ("mesa", 176, 160, None)]
 
-#Posición inicial de los chefs
+"""Posición inicial de los chefs"""
 
 POS_INICIAL_CHEF_1=(5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 2 * TAMANO_CASILLA)
 POS_INICIAL_CHEF_2 = (5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 6 * TAMANO_CASILLA)
 
-#Velocidad chefs
+"""Velocidad chefs"""
 
 VELOCIDAD_CHEFS=2
 
-#Restricciones de movimiento
+"""Restricciones de movimiento, bordes, mesas y  pared"""
 
 MOV_IZQUERDA=0
 MOV_DERECHA=176
@@ -121,7 +121,7 @@ MOV_ARRIBA_CHEF2=112
 MOV_ABAJO_CHEF1=80
 MOV_ABAJO_CHEF2=144
 
-#Número de filas y de columnas
+"""Número de filas y de columnas"""
 
 filas =ALTO_COCINA//TAMANO_CASILLA
 columnas= ANCHO_PANTALLA//TAMANO_CASILLA

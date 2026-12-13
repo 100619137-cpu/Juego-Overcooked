@@ -9,16 +9,16 @@ from constantes import (MAPA_ESTACIONES, ALTO_TABLERO, FPS, DURACION_SERVICIO, P
 from entidades import Chef, Estacion, Ingrediente, Plato, Pedido
 
 class Cocina:
-    # Esta clase controla toda la partida: el tablero, el reloj, los puntos, los fallos y a los dos cocineros
+    """Esta clase controla toda la partida: el tablero, el reloj, los puntos, los fallos y a los dos cocineros"""
     def __init__(self, nivel = 1, puntuacion = 0, fallos = 0):
 
-        # saco cada estacion de la lista de constantes para no repetir Estacion(...) a mano
+        """saco cada estacion de la lista de constantes para no repetir Estacion(...) a mano"""
         lista_estaciones = []
         for datos in MAPA_ESTACIONES:
             tipo = datos[0]
             x = datos[1]
             y = datos[2]
-            # los cajones tienen 4 datos porque llevan ingrediente, el resto solo 3
+            #los cajones tienen 4 datos porque llevan ingrediente, el resto solo 3"""
             if len(datos) > 3:
                 ing = datos[3]
             else:
@@ -26,7 +26,7 @@ class Cocina:
             # creo la estacion y la meto en la lista temporal
             lista_estaciones.append(Estacion(tipo, x, y, ing))
 
-        # lo guardo como tupla igual que antes
+        #lo guardo como tupla igual que antes
         self.__estaciones = tuple(lista_estaciones)
         # Lista donde iremos metiendo las comandas que pidan los clientes
         self.__pedidos = []
@@ -34,10 +34,11 @@ class Cocina:
         self.__puntuacion = puntuacion
         self.__fallos = fallos
         self.__game_over = False
-        # Contador de fotogramas para saber cuándo toca sacar pedidos y el nivel en el que estamos y los pedidos
+        # contador de pedidos, en el nivel que estamos y cuantos platos salen
         self.__contador_pedidos = 0
         self.__nivel = nivel
         self.__pedidos_creados = 0
+        #cuando el juego termina se vuelve verdad, sale pantalla de cambio de nivel
         self.__juego_terminado = False
         # Calculamos cuántos fotogramas dura la partida
         self.__frames_restantes = DURACION_SERVICIO * FPS
@@ -83,26 +84,26 @@ class Cocina:
         return self.__nivel
 
     def tiempo(self):
-        # Restamos un fotograma al tiempo restante en cada frame
+        """Restamos un fotograma al tiempo restante en cada frame"""
         if self.__frames_restantes > 0:
             self.__frames_restantes -= 1
             if self.__frames_restantes == 0:
                 self.__juego_terminado = True
 
     def mover_chefs(self):
-        # Mueve a los dos cocineros según las teclas pulsadas
+        """Mueve a los dos cocineros según las teclas pulsadas"""
         self.__chef1.movimiento()
         self.__chef2.movimiento()
 
     def interactuar(self):
-        # Compruebo si pulsa Shift izquierdo el chef 1 o Shift derecho el chef 2
+        """Compruebo si pulsa Shift izquierdo el chef 1 o Shift derecho el chef 2"""
         if pyxel.btnp(pyxel.KEY_LSHIFT):
             self.accion_chef(self.__chef1)
         if pyxel.btnp(pyxel.KEY_RSHIFT):
             self.accion_chef(self.__chef2)
 
     def buscar_receta_terminada(self, plato, tipo_aparato):
-        # Preparo la lista de lo que lleva el plato ahora mismo
+        """Preparo la lista de lo que lleva el plato ahora mismo, para asi poder llevar mas de una cosa a la vez"""
         estado_plato = []
         for ing in plato.ingredientes:
             if ing.estado == "cortado":
@@ -128,18 +129,19 @@ class Cocina:
         objeto = chef.objeto_en_mano
         tiene_plato = objeto is not None
 
-        # Si lleva un plato y hay ingredientes en el mueble, los paso al plato
+        """Si lleva un plato y hay ingredientes en el mueble, los paso al plato"""
         if tiene_plato and len(estacion.objeto_encima) > 0:
             for ing in estacion.objeto_encima:
                 objeto.anadir_ingrediente(ing)
             estacion.objeto_encima = []
-
+            """si metes tu receta dentro de la sarten o batidora, comprueba a ver si la receta esta terminada,
+            si lo esta, te devuelve la comida, y si no lo esta, te devuelve tus ingredientes"""
             if estacion.tipo in ("batidora", "sarten"):
                 receta = self.buscar_receta_terminada(objeto, estacion.tipo)
                 if receta is not None:
                     objeto.receta_terminada = receta
 
-        # Si lleva un plato con ingredientes y el mueble está libre, los dejo ahí
+        #Si lleva un plato con ingredientes y el mueble está libre, los dejo ahí
         elif tiene_plato and len(objeto.ingredientes) > 0 and len(estacion.objeto_encima) == 0:
             lista_objetos = list(objeto.ingredientes)
             for ing in lista_objetos:
@@ -148,7 +150,7 @@ class Cocina:
             estacion.objeto_encima = lista_objetos
             objeto.vaciar()
 
-        # Si tiene las manos vacías y el mueble tiene ingredientes, los corto si es tabla
+        #Si tiene las manos vacías y el mueble tiene ingredientes, los corto si es tabla
         elif not tiene_plato and len(estacion.objeto_encima) > 0:
             if estacion.tipo == "tabla":
                 for ing in estacion.objeto_encima:
@@ -156,32 +158,34 @@ class Cocina:
                         ing.estado = "cortado"
 
     def accion_chef(self, chef):
-        # Busco la casilla que tiene justo enfrente el chef
+        """Busco la casilla que tiene justo enfrente el chef"""
         x_frente, y_frente = chef.casilla_enfrente()
 
-        # Miro todas las estaciones para ver cuál pilla delante
+        # Miro todas las estaciones para ver cuál esta delante
         for estacion in self.__estaciones:
             dif_x = estacion.x - x_frente
             dif_y = estacion.y - y_frente
             if -10 < dif_x < 10 and -10 < dif_y < 10:
+                """si esta dentro de su alcance y es una estacion, se puede dejar lo que lleve el chef
+                en la mano o coger algo. Evita dejar cosas en el suelo"""
                 objeto = chef.objeto_en_mano
                 tiene_plato = objeto is not None
 
-                # Basura: vacía el plato si lleva uno
+                # si tiene enfrente la basura, vacía el plato si lleva uno, pero se queda con el plato
                 if estacion.tipo == "basura" and tiene_plato:
                     objeto.vaciar()
 
-                # Cajón: mete un ingrediente entero si lleva un plato
+                # si tiene enfrente el cajón coge un ingrediente entero si lleva un plato
                 elif estacion.tipo == "cajon" and tiene_plato:
                     if estacion.ingrediente_cajon is not None:
                         ingrediente_nuevo = Ingrediente(estacion.ingrediente_cajon, "entero")
                         objeto.anadir_ingrediente(ingrediente_nuevo)
 
-                # Platos: da un plato nuevo si tiene las manos vacías
+                # si esta enfrente de la estacion de platos y no tiene nada en las manos, cogé un plato
                 elif estacion.tipo == "platos" and not tiene_plato:
                     chef.objeto_en_mano = Plato()
 
-                # Entrega: comprueba si el plato coincide con algún pedido activo
+                #En la estacion de entrega, comprueba si el plato coincide con algún pedido activo, si dejas una receta que no es, suma un fallo
                 elif estacion.tipo == "entrega" and tiene_plato:
                     entregado_ok = False
                     for pedido in self.__pedidos:
@@ -247,7 +251,7 @@ class Cocina:
             if self.__puntuacion < 0:
                 self.__puntuacion = 0
 
-        # Si llego al máximo de fallos, game over
+        """Si llego al máximo de fallos, game over"""
         if self.__fallos >= MAX_FALLOS:
             self.__game_over = True
 
@@ -260,7 +264,7 @@ class Cocina:
         minutos = segundos_totales // 60
         segundos = segundos_totales % 60
 
-        # Pintamos la franja azul oscura de arriba y las dos líneas separadoras
+        # Pintamos la franja azul oscura de arriba y las dos líneas blancas que separan errores, puntos y tiempo
         pyxel.rect(0, 0, ANCHO_PANTALLA, ALTO_TABLERO, 1)
         pyxel.line(64, 0, 64, 12, 7)
         pyxel.line(128, 0, 128, 12, 7)
@@ -280,10 +284,11 @@ class Cocina:
                 # Aquí usamos las filas creadas para remplazar la fila de suelos por la de las mesas y dibujarlas sin tener que hacerlo individualmente
                 if fila == 0 or fila == 8:
                     pyxel.blt(x, y, 0, DIB_ENCIMERA[0], DIB_ENCIMERA[1], TAMANO_CASILLA, TAMANO_CASILLA)
-                # Aquí lo mismo pero en vez de mesa que sea para la pared. Pero dentro de esa fila, dibujamos las casillas de paso
+                # Aquí lo mismo pero en vez de mesa que sea para la pared.
                 elif fila == 4:
                     pyxel.blt(x, y, 0, DIB_PARED[0], DIB_PARED[1], TAMANO_CASILLA, TAMANO_CASILLA)
-        sprites_estaciones = {
+        #Un diccionario para que guarde cada nombre de objeto con su respectiva imagen
+        estaciones = {
             "tabla": DIB_TABLA,
             "batidora": DIB_BATIDORA,
             "entrega": DIB_ENTREGA,
@@ -300,8 +305,8 @@ class Cocina:
                 ui, vi = DIB_INGREDIENTES[estacion.ingrediente_cajon]["entero"]
                 pyxel.blt(estacion.x, estacion.y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
                 pyxel.blt(estacion.x, estacion.y, 0, ui, vi, TAMANO_CASILLA, TAMANO_CASILLA, 0)
-            elif estacion.tipo in sprites_estaciones:
-                u, v = sprites_estaciones[estacion.tipo]
+            elif estacion.tipo in estaciones:
+                u, v = estaciones[estacion.tipo]
                 pyxel.blt(estacion.x, estacion.y, 0, u, v, TAMANO_CASILLA, TAMANO_CASILLA, 0)
 
             estacion.draw()
