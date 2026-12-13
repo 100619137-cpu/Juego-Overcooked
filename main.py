@@ -3,9 +3,9 @@ from constantes import ANCHO_PANTALLA, ALTO_TOTAL, FPS, ESCALA
 from cocina import Cocina
 
 
-class App:
+class Juego:
     def __init__(self):
-        """Inicializa la ventana con los valores de constantes.py"""
+        """Inicia la ventana con los valores de constantes.py"""
         pyxel.init(ANCHO_PANTALLA, ALTO_TOTAL, title="Overcooked Pyxel", fps=FPS, display_scale=ESCALA)
         pyxel.load("my_resource.pyxres")
         self.cocina = Cocina()
@@ -16,20 +16,20 @@ class App:
         if self.cocina.juego_terminado:
             if pyxel.btnp(pyxel.KEY_SPACE):
                 self.cocina = Cocina(self.cocina.nivel +1,self.cocina.puntuacion,self.cocina.fallos)
-        #si el juego termina por fallos, se reinicia de 0 el juego si pulsas la r
+            """#si el juego termina por fallos, se reinicia de 0 el juego si pulsas la r"""
         elif self.cocina.game_over:
             if pyxel.btnp(pyxel.KEY_R):
                 self.cocina = Cocina()
         else:
-        #si el juego no ha llegado a terminar, actualiza el tiempo de la partida en cada frame
+            """si el juego no ha llegado a terminar, actualiza el tiempo de la partida en cada frame"""
             self.cocina.tiempo()
             self.cocina.mover_chefs()
             self.cocina.interactuar()
             self.cocina.actualizar_pedidos()
 
     def draw(self):
-        """Borra la pantalla y dibuja la cocina"""
+        """Dibuja la cocina frame x frame"""
         pyxel.cls(0)
         self.cocina.dibujar()
 
-App()
+Juego()

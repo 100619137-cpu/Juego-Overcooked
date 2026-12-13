@@ -1,4 +1,4 @@
-"""Aqui se encuentran todas las constantes que tiene el juego, tanto dimensiones, como tiempos,
+"""aquí se encuentran todas las constantes que tiene el juego, tanto dimensiones, como tiempos,
 puntuaciones, recetas y el mapa de la cocina"""
 
 """dimensiones de la pantalla y la escala"""
@@ -10,7 +10,7 @@ ALTO_TOTAL=ALTO_TABLERO+ALTO_COCINA
 TAMANO_CASILLA=16
 ESCALA=4
 
-"""Tiempos puntuacion y limites """
+"""tiempos puntuacion y limites """
 
 FPS=30
 DURACION_SERVICIO=180
@@ -60,17 +60,16 @@ DIB_CAJONES = {
     "cebolla": (48, 64),
     "huevo": (0, 80)}
 
-"""Agrupamos estos en diccionarios para que vincular directamente el nombre
+"""agrupamos estos en diccionarios para que vincular directamente el nombre
 de cada elemento con su sprite "dibujo"."""
 
-
-"""Recetas: Nombre, ingredientes, elemento, puntuación, tiempo, penalización"""
+"""recetas: Nombre, ingredientes, elemento, puntuación, tiempo, penalización"""
 
 RECETAS = {"gazpacho": (["tomate_cortado", "cebolla_cortado"], "batidora", 10, 48, 5),
     "tortilla": (["patata_cortado", "cebolla_cortado", "huevo"], "sarten", 12, 60, 6),
     "huevos_rotos": (["patata_cortado", "huevo", "chorizo_cortado"], "sarten", 12, 60, 6),}
 
-"""Mapa de las estaciones"""
+"""lista con las coordenadas de las estaciones y si llevan ingredientes"""
 
 MAPA_ESTACIONES = [
     ("cajon", 0, 32, "cebolla"),
@@ -103,16 +102,16 @@ MAPA_ESTACIONES = [
     ("mesa", 160, 160, None),
     ("mesa", 176, 160, None)]
 
-"""Posición inicial de los chefs"""
+"""posicion inicial de los chefs"""
 
 POS_INICIAL_CHEF_1=(5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 2 * TAMANO_CASILLA)
 POS_INICIAL_CHEF_2 = (5 * TAMANO_CASILLA + 8, ALTO_TABLERO + 6 * TAMANO_CASILLA)
 
-"""Velocidad chefs"""
+"""velocidad chefs"""
 
 VELOCIDAD_CHEFS=2
 
-"""Restricciones de movimiento, bordes, mesas y  pared"""
+"""restricciones de movimiento, bordes, mesas y  pared"""
 
 MOV_IZQUERDA=0
 MOV_DERECHA=176
@@ -121,7 +120,7 @@ MOV_ARRIBA_CHEF2=112
 MOV_ABAJO_CHEF1=80
 MOV_ABAJO_CHEF2=144
 
-"""Número de filas y de columnas"""
+"""numero de filas y de columnas"""
 
 filas =ALTO_COCINA//TAMANO_CASILLA
 columnas= ANCHO_PANTALLA//TAMANO_CASILLA
