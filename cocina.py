@@ -279,7 +279,7 @@ class Cocina:
                 dibujarlas sin tener que hacerlo individualmente"""
                 if fila == 0 or fila == 8:
                     pyxel.blt(x, y, 0, DIB_ENCIMERA[0], DIB_ENCIMERA[1], TAMANO_CASILLA, TAMANO_CASILLA)
-                """Aquí lo mismo pero en vez de mesa que sea para la pared"""
+                    """Aquí lo mismo pero en vez de mesa que sea para la pared"""
                 elif fila == 4:
                     pyxel.blt(x, y, 0, DIB_PARED[0], DIB_PARED[1], TAMANO_CASILLA, TAMANO_CASILLA)
         """Un diccionario para que guarde cada nombre de objeto con su respectiva imagen"""
@@ -312,7 +312,7 @@ class Cocina:
         # Dibujamos las tarjetas de los pedidos activos encima de la cocina
         self.dibujar_pedidos()
 
-        # Hacemos que si el juego ha terminado por fallos, la pantalla se ponga en negro y salga la puntuación alcanzada
+        #Hacemos que si el juego ha terminado por fallos, la pantalla se ponga en negro y salga la puntuación alcanzada
         if self.__game_over:
             pyxel.cls(0)
             pyxel.text(78, 78, "GAME OVER", 7)
