@@ -182,19 +182,22 @@ class Cocina:
                     """en la estacion de entrega, comprueba si el plato coincide con algún pedido activo, si dejas una receta 
                     que no es, suma un fallo"""
                 elif estacion.tipo == "entrega" and tiene_plato:
-                    entregado_ok = False
-                    for pedido in self.__pedidos:
-                        if (not entregado_ok
-                            and objeto.receta_terminada is not None
-                            and pedido.receta == objeto.receta_terminada):
-                            self.__puntuacion += pedido.puntos
-                            self.__pedidos.remove(pedido)
-                            entregado_ok = True
+                    """si entrego el plato vacio, no me deja porque detecta que no hay nada de comida"""
+                    if len(objeto.ingredientes) > 0 or objeto.receta_terminada is not None:
 
-                    if not entregado_ok:
-                        self.__fallos += 1
+                        entregado_ok = False
+                        for pedido in self.__pedidos:
+                            if (not entregado_ok
+                                and objeto.receta_terminada is not None
+                                and pedido.receta == objeto.receta_terminada):
+                                self.__puntuacion += pedido.puntos
+                                self.__pedidos.remove(pedido)
+                                entregado_ok = True
 
-                    chef.objeto_en_mano = None
+                        if not entregado_ok:
+                            self.__fallos += 1
+
+                        chef.objeto_en_mano = None
 
                     """"mesa o paso: deja o recoge el plato"""
                 elif estacion.tipo in ("mesa", "paso"):
