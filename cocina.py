@@ -148,6 +148,7 @@ class Cocina:
             for ing in lista_objetos:
                 if estacion.tipo == "tabla" and "cortado" in DIB_INGREDIENTES[ing.nombre]:
                     ing.estado = "cortado"
+
             estacion.objeto_encima = lista_objetos
             objeto.vaciar()
 
