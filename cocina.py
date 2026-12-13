@@ -131,7 +131,7 @@ class Cocina:
         tiene_plato = objeto is not None
 
         """Si lleva un plato y hay ingredientes en el mueble, los paso al plato"""
-        if tiene_plato and len(estacion.objeto_encima) > 0:
+        if tiene_plato and len(objeto.ingredientes)==0 and len(estacion.objeto_encima) > 0:
             for ing in estacion.objeto_encima:
                 objeto.anadir_ingrediente(ing)
             estacion.objeto_encima = []
@@ -141,6 +141,13 @@ class Cocina:
                 receta = self.buscar_receta_terminada(objeto, estacion.tipo)
                 if receta is not None:
                     objeto.receta_terminada = receta
+                else:
+                    objeto.receta_terminada = "no_valida"
+                    for ing in objeto.ingredientes:
+                        if estacion.tipo == "batidora":
+                            ing.estado = "triturado"
+                        else:
+                            ing.estado = "cocinado"
 
             """si lleva un plato con ingredientes y el mueble está libre, los dejo ahí"""
         elif tiene_plato and len(objeto.ingredientes) > 0 and len(estacion.objeto_encima) == 0:
@@ -202,9 +209,17 @@ class Cocina:
                     """mesa o paso: deja o recoge el plato"""
                 elif estacion.tipo in ("mesa", "paso"):
                     if tiene_plato and len(estacion.objeto_encima) == 0:
+                        "Si esta vacio deja el plato"
                         estacion.objeto_encima = [objeto]
                         chef.objeto_en_mano = None
+                    elif tiene_plato and len(objeto.ingredientes) > 0 and len(estacion.objeto_encima) > 0:
+                        "Si ya hay un plato pasa los ingredientes"
+                        plato_mesa = estacion.objeto_encima[0]
+                        for ing in objeto.ingredientes:
+                            plato_mesa.anadir_ingrediente(ing)
+                        objeto.vaciar()
                     elif not tiene_plato and len(estacion.objeto_encima) > 0:
+                        "Si no tiene nada en las manos y hay un plato lo coge"
                         chef.objeto_en_mano = estacion.objeto_encima[0]
                         estacion.objeto_encima = []
 
