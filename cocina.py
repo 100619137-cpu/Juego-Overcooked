@@ -175,7 +175,7 @@ class Cocina:
                         ingrediente_nuevo = Ingrediente(estacion.ingrediente_cajon, "entero")
                         objeto.anadir_ingrediente(ingrediente_nuevo)
 
-                    """si esta enfrente de la estacion de platos y no tiene nada en las manos, cogé un plato"""
+                    """si esta enfrente de la estacion de platos y no tiene nada en las manos, coge un plato"""
                 elif estacion.tipo == "platos" and not tiene_plato:
                     chef.objeto_en_mano = Plato()
 
@@ -199,7 +199,7 @@ class Cocina:
 
                         chef.objeto_en_mano = None
 
-                    """"mesa o paso: deja o recoge el plato"""
+                    """mesa o paso: deja o recoge el plato"""
                 elif estacion.tipo in ("mesa", "paso"):
                     if tiene_plato and len(estacion.objeto_encima) == 0:
                         estacion.objeto_encima = [objeto]
