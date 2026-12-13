@@ -229,14 +229,14 @@ class Cocina:
             self.__pedidos.append(pedido_nuevo)
             self.__pedidos_creados += 1
 
-        # Resto tiempo a cada pedido y anoto los caducados
+        """Resto tiempo a cada pedido y anoto los caducados"""
         caducados = []
         for pedido in self.__pedidos:
             pedido.descontar_tiempo()
             if pedido.tiempo_restante <= 0:
                 caducados.append(pedido)
 
-        # Quito los caducados, sumo fallo y resto puntos sin bajar de 0
+        """Quito los caducados, sumo fallo y resto puntos sin bajar de 0"""
         for pedido in caducados:
             self.__pedidos.remove(pedido)
             self.__fallos += 1
@@ -279,7 +279,7 @@ class Cocina:
                 dibujarlas sin tener que hacerlo individualmente"""
                 if fila == 0 or fila == 8:
                     pyxel.blt(x, y, 0, DIB_ENCIMERA[0], DIB_ENCIMERA[1], TAMANO_CASILLA, TAMANO_CASILLA)
-                """Aquí lo mismo pero en vez de mesa que sea para la pared"""
+                    """Aquí lo mismo pero en vez de mesa que sea para la pared"""
                 elif fila == 4:
                     pyxel.blt(x, y, 0, DIB_PARED[0], DIB_PARED[1], TAMANO_CASILLA, TAMANO_CASILLA)
         """Un diccionario para que guarde cada nombre de objeto con su respectiva imagen"""
@@ -305,21 +305,21 @@ class Cocina:
 
             estacion.draw()
 
-        # Dibujamos a los dos chefs por encima de todo
+        """Dibujamos a los dos chefs por encima de todo"""
         self.__chef1.draw()
         self.__chef2.draw()
 
-        # Dibujamos las tarjetas de los pedidos activos encima de la cocina
+        """Dibujamos las tarjetas de los pedidos activos encima de la cocina"""
         self.dibujar_pedidos()
 
-        # Hacemos que si el juego ha terminado por fallos, la pantalla se ponga en negro y salga la puntuación alcanzada
+        """Hacemos que si el juego ha terminado por fallos, la pantalla se ponga en negro y salga la puntuación alcanzada"""
         if self.__game_over:
             pyxel.cls(0)
             pyxel.text(78, 78, "GAME OVER", 7)
             pyxel.text(78, 87, f"PUNTOS: {self.__puntuacion:03d}", 7)
             pyxel.text(70, 95, "Pulsa R para empezar de nuevo", 7)
 
-        # Si el juego termina porque el tiempo se agota pero no se han cometido 3 errores, sale pantalla para cambiar de nivel
+            """Si el juego termina porque el tiempo se agota pero no se han cometido 3 errores, sale pantalla para cambiar de nivel"""
         elif self.__frames_restantes == 0:
             pyxel.cls(0)
             pyxel.text(74, 78, "BIEN JUGADO", 7)
